@@ -47,7 +47,7 @@ Typed provider output for one USDJPY market snapshot.
 |---|---|---|
 | `pair` | `CurrencyPair` | Always `USDJPY` for v1 |
 | `as_of_jst` | `datetime` | Canonical 08:00 JST timestamp for today's forecast window |
-| `current_spot` | `float` | Current mid spot price |
+| `current_spot` | `float` | Spot the forecast is built from: the close of the newest completed window for the Alpha Vantage and Yahoo providers (a custom `FX_DATA_URL` feed supplies its own) |
 | `completed_windows` | `tuple[FxCompletedWindow, ...]` | At least 20 completed windows, oldest first |
 | `market_data_provenance` | `MarketDataProvenance` | Source metadata |
 
@@ -269,7 +269,9 @@ Orchestration function in `automation.py`:
    **Saturday 08:00 JST** (a deadline set here; Friday's window itself runs to Monday 08:00).
    GitHub starts the scheduled runs hours late (2026-11: +7h to +12h), so a run regularly starts
    after midnight JST; it still belongs to the day that just ended. In that case:
-   - the day's batch is complete → the run is carried over (every remaining step is idempotent);
+   - the day's batch is complete → the run is carried over (every remaining step is idempotent;
+     at any hour, a run whose day already has a complete batch is such a retry, and step 3
+     never slides it back a day);
    - no batch → the batch is created now. The delay does not change its inputs: the providers
      return only windows that closed by `as_of_jst`, and `current_spot` is the newest such
      window's close (Alpha Vantage and Yahoo). This relaxes FX-ASOF-FIXING's "never create a
@@ -286,7 +288,7 @@ Orchestration function in `automation.py`:
    the run belongs to, so step 3's lag measurement and `provider_health.csv` record lag 0 / no
    fallback
 2. Fetch one USDJPY snapshot via `provider.fetch_snapshot(as_of_jst)`
-3. **Freshness guard** (orchestration layer): validate that the newest completed window in the snapshot is at most **1 business-day behind** `as_of_jst`; raises `ValueError` if the data is staler than that.  This check lives in `run_fx_daily_protocol_once`, not in the provider itself — direct callers of `fetch_snapshot` bypass this guard.  A run that step 1 carried over, or that started after midnight JST (a late run), never takes the one-day fallback: it raises instead (`Refusing to move the as_of backwards` / `Refusing the one-day fallback`), since the fallback would move it to a window that has already closed.
+3. **Freshness guard** (orchestration layer): validate that the newest completed window in the snapshot is at most **1 business-day behind** `as_of_jst`; raises `ValueError` if the data is staler than that.  This check lives in `run_fx_daily_protocol_once`, not in the provider itself — direct callers of `fetch_snapshot` bypass this guard.  A run whose day already has a complete batch (a same-day or late retry, or a weekend carry-over) and a late run that is creating its day never take the one-day fallback: they raise instead (`Refusing to move the as_of backwards` / `A late run never falls back`). The fallback would move them to a window that has already closed, and a complete day would be republished into `latest/` as the older one. What remains is an on-time run whose day has no batch yet: it falls back to the previous day, which is an idempotent re-run when that day's batch is complete and, when it is absent, **creates it after its window closed and its 24h period ended** — the one path that still creates a batch outside its period. That is the original design for a provider that publishes a day late. It has not occurred in the 500 runs recorded through 2026-11 (all three on-time fallbacks re-ran a complete batch); it is left to `docs/engine_review_2026_11_findings.md` §9 #9.
 4. Build `FullWorkflowRequest` (UGH inputs) from the snapshot via `build_ugh_request_from_snapshot`
 5. Build `DailyForecastWorkflowRequest` using request builders (injects UGH request + baseline context)
 6. If `config.run_forecast_generation`: call `run_daily_forecast_workflow`; idempotent
@@ -318,6 +320,10 @@ helpers (`_record_execution_decisions`, `_evaluate_execution_archive`).
   has already closed when the run reaches Step 3b — a batch created by the one-day
   provider fallback the next morning, or one whose every run failed to write — gets no
   live decision (one warning); the backfill fills such days with `backfill_bar` rows.
+  The open window is the only test: a Friday batch first created after the weekly FX close
+  (Saturday ≈06:00–07:00 JST) but before Saturday 08:00 (FX-ASOF-LATE-RUN) records its live
+  decision at the frozen closing price, which is also the window's realized close, so the trade
+  is ≈ −cost. Entry timing is a pending decision (`docs/engine_review_2026_11_findings.md` §7, §9 #7).
 - **Once per batch**: a complete `execution.csv` is never overwritten and the live spot
   is not fetched again on a same-day retry. A missing, header-only or truncated file is
   treated as absent and recorded by the next run inside the window (recovery path, with

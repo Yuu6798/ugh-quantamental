@@ -90,7 +90,11 @@ git -C <scratchpad>/fxdata checkout -f origin/fx-daily-data && git -C <scratchpa
       from ... to ...`. That is a supported fallback: the run is green and the
       data is fine, but it is no longer a Friday run, so the weekly block is
       skipped. Read the effective `as_of_jst` out of the log before going
-      further.
+      further. (Since FX-ASOF-LATE-RUN this applies only to a Friday run that
+      starts on Friday JST and finds no Friday batch yet. A run whose Friday batch is
+      already complete, or a final retry that starts between Saturday 00:00
+      and 08:00 JST, never falls back: it fails red with `Refusing to move the
+      as_of backwards` / `A late run never falls back`, which is case (a).)
    3. `FX_LAST_RETRY=1` — set only on the last scheduled attempt. A Friday run
       with no header is **expected** for the earlier attempts; confirm you are
       reading the final one.

@@ -76,9 +76,9 @@ EXECUTION_EXCLUDED_AS_OF: frozenset[date] = frozenset(
         # 2026-11-27: GitHub delivered all three Friday runs after midnight JST
         # (Saturday 00:22 / 02:31 / 05:03), and the business-day guard of the time
         # refused each one: there was no Friday batch to carry over.  No forecast
-        # batch exists (FX-ASOF-LATE-RUN now creates it in that period, but does
-        # not reopen a day whose 24h period has passed), so no decision can be
-        # recorded or backfilled (spec §12.2).
+        # batch exists, so no decision can be recorded or backfilled (spec §12.2).
+        # FX-ASOF-LATE-RUN now creates the batch in that period; a late run never
+        # creates one after it.
         date(2026, 11, 27),
     }
 )

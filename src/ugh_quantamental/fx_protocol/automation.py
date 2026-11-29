@@ -327,8 +327,10 @@ def _has_complete_forecast_batch(
 ) -> bool:
     """Return ``True`` iff *as_of_jst* already has a complete forecast batch persisted.
 
-    Used to decide whether a run that landed on a non-business day may carry over
-    to the preceding business day instead of failing.
+    Step 1 uses it for the day a run belongs to: a complete batch makes the run an
+    idempotent retry (Step 2 then refuses to slide it back a day), and a weekend
+    landing may carry over to the preceding business day only when that day's
+    batch is complete.
     """
     # Deferred to avoid transitive SQLAlchemy import at module load time.
     from ugh_quantamental.persistence.repositories import FxForecastRepository
@@ -687,13 +689,14 @@ def run_fx_daily_protocol_once(
     started_before_fixing = now_utc < as_of_jst
     if started_before_fixing:
         as_of_jst -= timedelta(days=1)
-    # Set when this run was carried over to a business day whose forecast batch
-    # is already complete -- a late run of that day, or a weekend landing.
-    # Step 2 refuses to slide such a run further back.
-    carried_over = False
+    # Set when the business day this run belongs to already has a complete
+    # forecast batch -- a same-day or late retry, or a weekend landing carried
+    # over to Friday.  Every remaining step is then idempotent, and Step 2
+    # refuses to slide the run back a day.
+    batch_complete = False
     # Set when this run starts after midnight JST and must still create its
-    # business day's batch.  Step 2 refuses the one-day fallback for it too: the
-    # previous day's window has already closed.
+    # business day's batch.  Step 2 refuses any fallback for it: the previous
+    # day's window has already closed.
     late_run = False
     if not is_protocol_business_day(as_of_jst):
         # Saturday 08:00 to Monday 08:00 JST belongs to no business day.  A
@@ -708,14 +711,16 @@ def run_fx_daily_protocol_once(
         # forecast batch is already complete: the day's work is then provably
         # done and every remaining step is idempotent.  An absent or partial
         # batch is a genuine outage and must keep failing: creating it now would
-        # issue a forecast after its creation period ended.
+        # issue a forecast after its creation period ended.  (The one-day
+        # provider fallback of an on-time run, in Step 2, is the one path that
+        # can still create a previous day's batch after its period.)
         #
         # This is the previous *business* day, not the previous calendar day, so
         # a Sunday or early-Monday landing also carries over to Friday.  The
         # batch-completeness check, not the size of the gap, makes it safe.
         previous_day = prev_as_of_jst(as_of_jst)
         if _has_complete_forecast_batch(session, config, previous_day):
-            carried_over = True
+            batch_complete = True
             logger.warning(
                 "Run started at %s, after the last business day's batch period "
                 "(the latest 08:00 JST fixing, %s, is not a protocol business "
@@ -731,37 +736,38 @@ def run_fx_daily_protocol_once(
                 f"The latest 08:00 JST fixing before this run ({as_of_jst.date()} JST) "
                 "is not a protocol business day, and the previous business day "
                 f"({previous_day.date()} JST) has no complete forecast batch to carry "
-                "over. A business day's batch can only be created until 08:00 JST "
-                "on the following calendar day."
+                "over. A late run can create a business day's batch only until 08:00 "
+                "JST on the following calendar day."
             )
-    elif started_before_fixing:
-        # A late run between 00:00 and 08:00 JST (Tue-Sat) still belongs to the
-        # business day that just ended, whose window is still open.
-        if _has_complete_forecast_batch(session, config, as_of_jst):
-            # The day's work is done (a delayed retry): every remaining step is
-            # idempotent.
-            carried_over = True
-            logger.warning(
-                "Run started at %s, before the next 08:00 JST fixing; it belongs "
-                "to %s, whose forecast batch is already complete.",
-                now_utc.isoformat(),
-                as_of_jst.date().isoformat(),
-            )
-        else:
-            # Create the batch now.  Its inputs are unchanged by the delay: the
-            # providers only return windows that closed by as_of_jst, and the
-            # Alpha Vantage and Yahoo providers set current_spot to the newest
-            # such window's close (a custom FX_DATA_URL feed supplies its own).
-            # This relaxes FX-ASOF-FIXING's "never create a forecast after the
-            # fixing" -- which the one-day fallback already did for Mon-Thu --
-            # to an explicit 24h period.
-            late_run = True
-            logger.warning(
-                "Run started at %s, before the next 08:00 JST fixing; creating the "
-                "forecast batch of %s, which has none yet.",
-                now_utc.isoformat(),
-                as_of_jst.date().isoformat(),
-            )
+    else:
+        batch_complete = _has_complete_forecast_batch(session, config, as_of_jst)
+        if started_before_fixing:
+            # A late run between 00:00 and 08:00 JST (Tue-Sat) still belongs to the
+            # business day that just ended, whose window is still open.
+            if batch_complete:
+                # The day's work is done (a delayed retry): every remaining step is
+                # idempotent.
+                logger.warning(
+                    "Run started at %s, before the next 08:00 JST fixing; it belongs "
+                    "to %s, whose forecast batch is already complete.",
+                    now_utc.isoformat(),
+                    as_of_jst.date().isoformat(),
+                )
+            else:
+                # Create the batch now.  Its inputs are unchanged by the delay: the
+                # providers only return windows that closed by as_of_jst, and the
+                # Alpha Vantage and Yahoo providers set current_spot to the newest
+                # such window's close (a custom FX_DATA_URL feed supplies its own).
+                # This relaxes FX-ASOF-FIXING's "never create a forecast after the
+                # fixing" -- which the one-day fallback already did for Mon-Thu --
+                # to an explicit 24h period.
+                late_run = True
+                logger.warning(
+                    "Run started at %s, before the next 08:00 JST fixing; creating the "
+                    "forecast batch of %s, which has none yet.",
+                    now_utc.isoformat(),
+                    as_of_jst.date().isoformat(),
+                )
 
     # --- Step 2: fetch snapshot ---
     # The as_of the provider is actually queried with.  Step 7 measures provider
@@ -786,19 +792,19 @@ def run_fx_daily_protocol_once(
         raise ValueError("Provider returned a snapshot with no completed windows.")
     newest_end = snapshot.completed_windows[-1].window_end_jst
     if newest_end != as_of_jst:
-        if carried_over:
-            # The carry-over only happens when as_of_jst's batch is already
-            # complete, which means an earlier attempt did see a snapshot ending
-            # at as_of_jst.  A provider that now reports an older window has
-            # regressed.  Taking the ordinary one-day fallback here would move
-            # as_of_jst back another day, republish that older day into latest/
-            # over good artifacts, and drop out of the Friday weekly-report gate
-            # -- turning a rescue into a regression.  Fail instead: the already
-            # persisted data is untouched, and the run is no worse off than
-            # before this rescue existed.
+        if batch_complete:
+            # as_of_jst's batch is complete, so an earlier attempt did see a
+            # snapshot ending at as_of_jst: a provider that now reports an older
+            # window has regressed (the Alpha Vantage -> Yahoo fallback after a
+            # rate limit, a bar with a null close).  This holds at any hour, for
+            # a same-day retry as much as for a late or weekend carry-over.
+            # Taking the ordinary one-day fallback would move as_of_jst back a
+            # day, republish that older day into latest/ over good artifacts, and
+            # drop out of the Friday weekly-report gate -- turning a retry into a
+            # regression.  Fail instead: the persisted data is untouched.
             raise ValueError(
-                f"Carried over to {as_of_jst.date()} JST, whose forecast batch is "
-                f"complete, but the provider's newest completed window ends at "
+                f"The forecast batch of {as_of_jst.date()} JST is already complete, "
+                f"but the provider's newest completed window ends at "
                 f"{newest_end.isoformat()}. Refusing to move the as_of backwards "
                 "and republish stale artifacts."
             )
@@ -814,10 +820,18 @@ def run_fx_daily_protocol_once(
                 f"Late run for {as_of_jst.date()} JST (started at {now_utc.isoformat()}, "
                 "before the next 08:00 JST fixing), but the provider's newest completed "
                 f"window ends at {newest_end.isoformat()}, not at {as_of_jst.isoformat()}. "
-                "Refusing the one-day fallback: the previous day's window has already "
-                "closed."
+                "A late run never falls back to an earlier day: that window has "
+                "already closed."
             )
         if newest_end == prev_as_of_jst(as_of_jst):
+            # On-time run, no batch yet for as_of_jst.  If the previous day's
+            # batch is complete this is an idempotent re-run of it.  If it is
+            # absent, the fallback creates it -- after its window closed and its
+            # 24h period ended, the one path that still does.  That is the
+            # original design for a provider that publishes a day late; with the
+            # current schedule it has not happened in the recorded runs (it has
+            # only re-run complete batches).  Revisit with
+            # docs/engine_review_2026_11_findings.md §9 #9.
             logger.warning(
                 "Provider data is 1 business day behind "
                 "(newest window ends %s); adjusting as_of_jst from %s to %s.",

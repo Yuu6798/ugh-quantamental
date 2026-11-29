@@ -714,7 +714,7 @@ class TestRunFxDailyProtocolOnce:
 
     @pytest.mark.parametrize("days_past_friday", [1, 2])
     def test_weekend_landing_carries_over_to_complete_friday(self, days_past_friday: int) -> None:
-        """A late run that crosses midnight JST continues under the Friday as_of.
+        """A weekend landing continues under a complete Friday as_of.
 
         This is the path that produces the weekly report: the Friday block in
         scripts/run_fx_daily_protocol.py is gated on
@@ -1129,7 +1129,11 @@ class TestRunFxDailyProtocolOnce:
     def test_run_outside_any_business_day_carries_over_to_complete_friday(
         self, minutes_after_friday_fixing: int
     ) -> None:
-        """The same runs carry over to Friday when its batch is complete (real clock)."""
+        """The same runs carry over to Friday when its batch is complete.
+
+        The clock is passed explicitly and nothing is patched, so the real
+        calendar classifies each landing.
+        """
         from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
 
         snap = self._make_friday_snapshot()
@@ -1185,12 +1189,57 @@ class TestRunFxDailyProtocolOnce:
         session = self._make_session()
         cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
 
-        with pytest.raises(ValueError, match="Refusing the one-day fallback"):
+        with pytest.raises(ValueError, match="A late run never falls back"):
             run_fx_daily_protocol_once(cfg, provider, session, now_utc=late_now)
 
         provider.fetch_snapshot.assert_called_once_with(day_as_of)
         assert not _has_complete_forecast_batch(session, cfg, day_as_of)
         assert not _has_complete_forecast_batch(session, cfg, stale.as_of_jst)
+        session.close()
+
+    def test_same_day_retry_refuses_to_slide_back_on_a_regressed_provider(self) -> None:
+        """A complete batch pins the day at any hour, not only for late runs.
+
+        Friday's 14:23 JST run creates the batch; the 20:23 final retry gets a
+        snapshot one bar behind (the Alpha Vantage -> Yahoo fallback after a rate
+        limit, or a bar with a null close).  The one-day fallback would re-run
+        Thursday, republish it into latest/ over Friday and skip the weekly
+        report; the run fails instead and leaves the persisted data alone.
+        """
+        from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
+
+        snap = self._make_friday_snapshot()
+        friday_as_of = snap.as_of_jst
+        stale_wins = _build_windows_raw(23)
+        stale = FxProtocolMarketSnapshot(
+            pair=CurrencyPair.USDJPY,
+            as_of_jst=stale_wins[-1].window_end_jst,
+            current_spot=150.0,
+            completed_windows=stale_wins,
+            market_data_provenance=snap.market_data_provenance,
+        )
+        assert stale.as_of_jst == friday_as_of - timedelta(days=1)
+
+        session = self._make_session()
+        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
+        first = run_fx_daily_protocol_once(
+            cfg,
+            self._make_provider(snap),
+            session,
+            now_utc=friday_as_of + timedelta(hours=6, minutes=23),
+        )
+        session.commit()
+        assert first.forecast_created is True
+
+        stale_provider = self._make_provider(stale)
+        with pytest.raises(ValueError, match="Refusing to move the as_of backwards"):
+            run_fx_daily_protocol_once(
+                cfg,
+                stale_provider,
+                session,
+                now_utc=friday_as_of + timedelta(hours=12, minutes=23),
+            )
+        stale_provider.fetch_snapshot.assert_called_once_with(friday_as_of)
         session.close()
 
     def test_one_day_lag_adjusts_as_of_jst(self) -> None:
