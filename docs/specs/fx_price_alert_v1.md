@@ -67,10 +67,12 @@ active  = move_bp >= FX_ALERT_MOVE_BP
   chart API — a live tick, not a completed-bar close.
 - `baseline_spot`: **`current_spot` from the last forecast batch's
   `input_snapshot.json`** — the exact spot the engine saw when that
-  forecast was generated. **Never** a rebuilt/completed OHLC close: Yahoo's
-  `regularMarketPrice` is fetched independently from completed daily bars,
-  and reconstructing the baseline from a bar close would silently drift
-  from what the engine actually used as input. See §4 for why this baseline
+  forecast was generated. **Never** a rebuilt/completed OHLC close: the
+  built-in providers now set `current_spot` to the newest completed close,
+  but a Yahoo-sourced batch used the live `regularMarketPrice` until
+  FX-ASOF-LATE-RUN (2026-09-29 is one) and a custom `FX_DATA_URL` feed
+  supplies its own, so reconstructing the baseline from a bar close could
+  silently drift from what the engine actually used as input. See §4 for why this baseline
   is safe to read even across an idempotent retry.
 - `FX_ALERT_MOVE_BP` is **true basis points** of the baseline spot
   (`|diff| / baseline * 10_000`), matching the env var's own `_BP` suffix

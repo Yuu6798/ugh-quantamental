@@ -426,11 +426,39 @@ class TestParseYahooSnapshot:
         assert len(snap.completed_windows) >= 20
         assert snap.completed_windows[-1].window_end_jst == self._AS_OF
 
-    def test_missing_regular_market_price_raises(self) -> None:
+    def test_current_spot_is_the_newest_completed_close_not_the_live_quote(self) -> None:
+        """``current_spot`` must not read a price from after ``as_of_jst``.
+
+        ``meta.regularMarketPrice`` is the live quote at fetch time, and a bar
+        still in progress maps to a window that ends after ``as_of_jst``.  Both
+        are ignored: ``current_spot`` is the close of the newest completed window,
+        as in the Alpha Vantage provider, so a run that starts hours after the
+        fixing (FX-ASOF-LATE-RUN) builds the same inputs as an on-time one.
+        """
+        payload = _build_yf_payload(22, self._AS_OF)
+        result = payload["chart"]["result"][0]
+        quote = result["indicators"]["quote"][0]
+        quote["close"][-1] = 150.25  # newest completed bar: window 03-09 → 03-10 08:00
+        result["meta"]["regularMarketPrice"] = 157.0  # live quote, after the fixing
+        # The 2026-03-10 bar is still forming: its window ends 2026-03-11 08:00 JST.
+        result["timestamp"].append(
+            int(datetime(2026, 3, 10, 0, 0, 0, tzinfo=timezone.utc).timestamp())
+        )
+        for key, value in (("open", 150.25), ("high", 158.0), ("low", 150.0), ("close", 157.0)):
+            quote[key].append(value)
+
+        snap = _parse_yahoo_snapshot(payload, self._AS_OF)
+
+        assert snap.completed_windows[-1].window_end_jst == self._AS_OF
+        assert snap.completed_windows[-1].close_price == 150.25
+        assert snap.current_spot == 150.25
+
+    def test_missing_regular_market_price_is_not_required(self) -> None:
+        """The snapshot no longer reads the live quote, so its absence is not an error."""
         payload = _build_yf_payload(22, self._AS_OF)
         del payload["chart"]["result"][0]["meta"]["regularMarketPrice"]
-        with pytest.raises(FxDataFetchError, match="regularMarketPrice"):
-            _parse_yahoo_snapshot(payload, self._AS_OF)
+        snap = _parse_yahoo_snapshot(payload, self._AS_OF)
+        assert snap.current_spot == snap.completed_windows[-1].close_price
 
     def test_bad_response_shape_raises(self) -> None:
         with pytest.raises(FxDataFetchError, match="response shape"):
@@ -686,7 +714,7 @@ class TestRunFxDailyProtocolOnce:
 
     @pytest.mark.parametrize("days_past_friday", [1, 2])
     def test_weekend_landing_carries_over_to_complete_friday(self, days_past_friday: int) -> None:
-        """A late run that crosses midnight JST continues under the Friday as_of.
+        """A weekend landing continues under a complete Friday as_of.
 
         This is the path that produces the weekly report: the Friday block in
         scripts/run_fx_daily_protocol.py is gated on
@@ -844,8 +872,8 @@ class TestRunFxDailyProtocolOnce:
     def test_weekend_landing_still_raises_without_a_complete_friday(self) -> None:
         """Without a complete previous-day batch the run must keep failing.
 
-        A missing batch is a real outage, not a delayed retry, so the carry-over
-        must not mask it.
+        From Saturday 08:00 JST, Friday's creation period is over: a missing batch
+        is a real outage, not a delayed retry, so the carry-over must not mask it.
         """
         from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
 
@@ -962,37 +990,53 @@ class TestRunFxDailyProtocolOnce:
             )
         session.close()
 
-    def test_pre_fixing_without_batch_keeps_the_fallback_rescue(self) -> None:
-        """No batch for the previous day: the run is not carried over.
+    def test_pre_fixing_without_batch_creates_the_day_without_fallback(self) -> None:
+        """No batch yet: a run at 00:30 JST creates the day that just ended.
 
-        The ordinary one-day provider fallback then does what it always did --
-        walks as_of_jst back and creates the missing forecast -- so the rescue
-        path for a day whose every attempt failed is unchanged.
+        FX-ASOF-LATE-RUN: business day d owns every run until d 08:00 + 24h.  The
+        provider is queried once, for d, and provider_health.csv records lag 0 /
+        no fallback.  Before the fix the run asked for the next day, took the
+        one-day provider fallback and recorded a lag that never happened (the four
+        rows of 2026-11-23..11-26).
         """
+        import csv
+        import os
+        import tempfile
+
         from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
-        from ugh_quantamental.fx_protocol.calendar import next_as_of_jst
 
         snap = self._make_snapshot_no_previous_window()
         day_as_of = snap.as_of_jst
-        pre_fixing_now = next_as_of_jst(day_as_of) - timedelta(hours=7, minutes=30)
+        assert day_as_of.isoweekday() == 1, "fixture must be a Monday"
+        late_now = day_as_of + timedelta(hours=16, minutes=30)  # Tuesday 00:30 JST
 
-        provider = MagicMock(spec=FxMarketDataProvider)
-        provider.fetch_snapshot.side_effect = [snap, snap]
+        provider = self._make_provider(snap)
         session = self._make_session()
-        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg = FxDailyAutomationConfig(
+                run_outcome_evaluation=False,
+                write_csv_exports=True,
+                csv_output_dir=tmpdir,
+                run_execution_layer=False,
+            )
+            result = run_fx_daily_protocol_once(cfg, provider, session, now_utc=late_now)
 
-        result = run_fx_daily_protocol_once(cfg, provider, session, now_utc=pre_fixing_now)
+            assert result.as_of_jst == day_as_of
+            assert result.forecast_created is True
+            provider.fetch_snapshot.assert_called_once_with(day_as_of)
 
-        assert result.as_of_jst == day_as_of
-        assert result.forecast_created is True
-        # Initial fetch for "today" + the fallback re-fetch, exactly as before.
-        assert provider.fetch_snapshot.call_count == 2
+            with open(os.path.join(tmpdir, "provider_health.csv"), newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            assert len(rows) == 1
+            assert rows[0]["snapshot_lag_business_days"] == "0"
+            assert rows[0]["used_fallback_adjustment"].lower() == "false"
         session.close()
 
     def test_pre_fixing_with_partial_batch_still_fails_on_the_partial_guard(self) -> None:
         """A partial previous-day batch is not complete, so no carry-over happens;
-        the fallback path then hits the existing partial-batch guard and fails.
-        The corruption guard must not be weakened into a rescue."""
+        the late run then tries to create the day and hits the existing
+        partial-batch guard.  The corruption guard must not be weakened into a
+        rescue."""
         from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
         from ugh_quantamental.fx_protocol.calendar import next_as_of_jst
         from ugh_quantamental.persistence.models import FxForecastRecord
@@ -1020,6 +1064,182 @@ class TestRunFxDailyProtocolOnce:
         provider.fetch_snapshot.side_effect = [snap, snap]
         with pytest.raises(ValueError, match="partial forecast batch exists"):
             run_fx_daily_protocol_once(cfg, provider, session, now_utc=pre_fixing_now)
+        session.close()
+
+    # Saturday 08:00, Saturday 12:00, Sunday 03:00, Sunday 08:00, Monday 07:59 JST.
+    _NO_BUSINESS_DAY_MINUTES = (24 * 60, 28 * 60, 43 * 60, 48 * 60, 71 * 60 + 59)
+
+    @pytest.mark.parametrize("minutes_after_midnight", [22, 151, 303, 479])
+    def test_late_friday_run_before_saturday_fixing_creates_friday(
+        self, minutes_after_midnight: int
+    ) -> None:
+        """FX-ASOF-LATE-RUN: Friday owns every run until Saturday 08:00 JST.
+
+        On 2026-11-27 all three Friday runs started on JST Saturday (00:22,
+        02:31, 05:03) and the weekend guard refused them: the forecast and the
+        Saturday weekly artifacts were lost.  Such a run now creates the Friday
+        batch, queries the provider for Friday only (no fallback), and returns a
+        Friday as_of -- the condition the weekly-report block in
+        scripts/run_fx_daily_protocol.py gates on.
+        """
+        from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
+
+        snap = self._make_friday_snapshot()
+        friday_as_of = snap.as_of_jst
+        saturday_midnight = (friday_as_of + timedelta(days=1)).replace(hour=0)
+        now = saturday_midnight + timedelta(minutes=minutes_after_midnight)
+        provider = self._make_provider(snap)
+        session = self._make_session()
+        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
+
+        result = run_fx_daily_protocol_once(cfg, provider, session, now_utc=now)
+
+        assert result.as_of_jst == friday_as_of
+        assert result.as_of_jst.isoweekday() == 5
+        assert result.forecast_created is True
+        provider.fetch_snapshot.assert_called_once_with(friday_as_of)
+        session.close()
+
+    @pytest.mark.parametrize("minutes_after_friday_fixing", _NO_BUSINESS_DAY_MINUTES)
+    def test_run_outside_any_business_day_without_friday_batch_raises(
+        self, minutes_after_friday_fixing: int
+    ) -> None:
+        """Saturday 08:00 to Monday 08:00 JST belongs to no business day.
+
+        Friday's creation period is over and Monday's has not begun, so a missing
+        Friday batch is a genuine outage: the run fails before fetching anything.
+        Monday 00:00-08:00 is included -- a Monday batch is never created before
+        Monday's own fixing.
+        """
+        from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
+
+        snap = self._make_friday_snapshot()
+        now = snap.as_of_jst + timedelta(minutes=minutes_after_friday_fixing)
+        provider = self._make_provider(snap)
+        session = self._make_session()
+        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
+
+        with pytest.raises(ValueError, match="is not a protocol business day") as excinfo:
+            run_fx_daily_protocol_once(cfg, provider, session, now_utc=now)
+        assert "no complete forecast batch" in str(excinfo.value)
+        provider.fetch_snapshot.assert_not_called()
+        session.close()
+
+    @pytest.mark.parametrize("minutes_after_friday_fixing", _NO_BUSINESS_DAY_MINUTES)
+    def test_run_outside_any_business_day_carries_over_to_complete_friday(
+        self, minutes_after_friday_fixing: int
+    ) -> None:
+        """The same runs carry over to Friday when its batch is complete.
+
+        The clock is passed explicitly and nothing is patched, so the real
+        calendar classifies each landing.
+        """
+        from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
+
+        snap = self._make_friday_snapshot()
+        friday_as_of = snap.as_of_jst
+        provider = self._make_provider(snap)
+        session = self._make_session()
+        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
+        first = run_fx_daily_protocol_once(
+            cfg, provider, session, now_utc=friday_as_of + timedelta(hours=4)
+        )
+        session.commit()
+        assert first.forecast_created is True
+
+        now = friday_as_of + timedelta(minutes=minutes_after_friday_fixing)
+        carried = run_fx_daily_protocol_once(cfg, provider, session, now_utc=now)
+
+        assert carried.as_of_jst == friday_as_of
+        assert carried.forecast_batch_id == first.forecast_batch_id
+        assert carried.forecast_created is False
+        provider.fetch_snapshot.assert_called_with(friday_as_of)
+        session.close()
+
+    def test_late_run_refuses_the_one_day_fallback(self) -> None:
+        """A late run creating its day must not fall back to the day before.
+
+        That window closed at this day's fixing, so its forecast's outcome is
+        already observable.  Before FX-ASOF-LATE-RUN the same wall-clock run
+        queried the next day, found the provider two business days behind and
+        failed with "Stale snapshot"; it still fails, and creates nothing.
+        """
+        from ugh_quantamental.fx_protocol.automation import (
+            _has_complete_forecast_batch,
+            run_fx_daily_protocol_once,
+        )
+        from ugh_quantamental.fx_protocol.calendar import prev_as_of_jst
+
+        day_as_of = _build_windows_raw(21)[-1].window_end_jst
+        assert day_as_of.isoweekday() == 2, "fixture must be a Tuesday"
+        late_now = day_as_of + timedelta(hours=16, minutes=30)  # Wednesday 00:30 JST
+
+        # The provider is one business day behind: newest window ends Monday.
+        stale_wins = _build_windows_raw(20)
+        stale = FxProtocolMarketSnapshot(
+            pair=CurrencyPair.USDJPY,
+            as_of_jst=stale_wins[-1].window_end_jst,
+            current_spot=150.0,
+            completed_windows=stale_wins,
+            market_data_provenance=self._make_snapshot_no_previous_window().market_data_provenance,
+        )
+        assert stale.as_of_jst == prev_as_of_jst(day_as_of)
+
+        provider = self._make_provider(stale)
+        session = self._make_session()
+        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
+
+        with pytest.raises(ValueError, match="A late run never falls back"):
+            run_fx_daily_protocol_once(cfg, provider, session, now_utc=late_now)
+
+        provider.fetch_snapshot.assert_called_once_with(day_as_of)
+        assert not _has_complete_forecast_batch(session, cfg, day_as_of)
+        assert not _has_complete_forecast_batch(session, cfg, stale.as_of_jst)
+        session.close()
+
+    def test_same_day_retry_refuses_to_slide_back_on_a_regressed_provider(self) -> None:
+        """A complete batch pins the day at any hour, not only for late runs.
+
+        Friday's 14:23 JST run creates the batch; the 20:23 final retry gets a
+        snapshot one bar behind (the Alpha Vantage -> Yahoo fallback after a rate
+        limit, or a bar with a null close).  The one-day fallback would re-run
+        Thursday, republish it into latest/ over Friday and skip the weekly
+        report; the run fails instead and leaves the persisted data alone.
+        """
+        from ugh_quantamental.fx_protocol.automation import run_fx_daily_protocol_once
+
+        snap = self._make_friday_snapshot()
+        friday_as_of = snap.as_of_jst
+        stale_wins = _build_windows_raw(23)
+        stale = FxProtocolMarketSnapshot(
+            pair=CurrencyPair.USDJPY,
+            as_of_jst=stale_wins[-1].window_end_jst,
+            current_spot=150.0,
+            completed_windows=stale_wins,
+            market_data_provenance=snap.market_data_provenance,
+        )
+        assert stale.as_of_jst == friday_as_of - timedelta(days=1)
+
+        session = self._make_session()
+        cfg = FxDailyAutomationConfig(run_outcome_evaluation=False, write_csv_exports=False)
+        first = run_fx_daily_protocol_once(
+            cfg,
+            self._make_provider(snap),
+            session,
+            now_utc=friday_as_of + timedelta(hours=6, minutes=23),
+        )
+        session.commit()
+        assert first.forecast_created is True
+
+        stale_provider = self._make_provider(stale)
+        with pytest.raises(ValueError, match="Refusing to move the as_of backwards"):
+            run_fx_daily_protocol_once(
+                cfg,
+                stale_provider,
+                session,
+                now_utc=friday_as_of + timedelta(hours=12, minutes=23),
+            )
+        stale_provider.fetch_snapshot.assert_called_once_with(friday_as_of)
         session.close()
 
     def test_one_day_lag_adjusts_as_of_jst(self) -> None:
