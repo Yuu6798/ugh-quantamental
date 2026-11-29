@@ -18,7 +18,7 @@ Related: `fx_daily_automation_v1.md` (Step 構成)、`fx_daily_csv_exports_v1.md
 2. 同じ土俵のベンチマーク (`bench_gpt_m3`、`bench_long`) と並走させ、「UGH 固有の変換が
    追加価値を生むか」を売買損益で判定できるデータを自動で蓄積する。
 
-2026-10 の試算 (`.claude/memory/2026-10-08.md`) で確定した前提:
+2026-10 の試算 (`.claude/memory/archive/2026-10/2026-10-08.md`) で確定した前提:
 
 - UGH β の方向は賭けた日の 60% 前後で当たるが、conviction が逆相関 (低いほど当たる) で、
   magnitude が conviction に比例するため損益はゼロ近辺になる。
