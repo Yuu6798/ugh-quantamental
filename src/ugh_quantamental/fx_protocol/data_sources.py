@@ -159,8 +159,7 @@ def _parse_yahoo_snapshot(payload: dict, as_of_jst: datetime) -> FxProtocolMarke
     Raises
     ------
     FxDataFetchError
-        On unexpected response shape, missing ``regularMarketPrice``, or fewer
-        than 20 completed protocol windows.
+        On unexpected response shape or fewer than 20 completed protocol windows.
     """
     try:
         result = payload["chart"]["result"][0]
@@ -168,22 +167,6 @@ def _parse_yahoo_snapshot(payload: dict, as_of_jst: datetime) -> FxProtocolMarke
         raise FxDataFetchError(
             f"Unexpected Yahoo Finance response shape: {exc}"
         ) from exc
-
-    # Current spot price from the response metadata.
-    meta = result.get("meta") or {}
-    raw_spot = meta.get("regularMarketPrice")
-    if raw_spot is None:
-        raise FxDataFetchError(
-            "Yahoo Finance response missing 'regularMarketPrice' in meta"
-        )
-    try:
-        current_spot = float(raw_spot)
-    except (TypeError, ValueError) as exc:
-        raise FxDataFetchError(f"Invalid regularMarketPrice: {exc}") from exc
-    if current_spot <= 0:
-        raise FxDataFetchError(
-            f"regularMarketPrice must be positive; got {current_spot}"
-        )
 
     timestamps = result.get("timestamp") or []
     quote_list = (result.get("indicators") or {}).get("quote") or [{}]
@@ -236,6 +219,14 @@ def _parse_yahoo_snapshot(payload: dict, as_of_jst: datetime) -> FxProtocolMarke
             "The fetch range may need to be increased or the data source is lagging."
         )
 
+    # current_spot: close of the newest *completed* window, as in the Alpha Vantage
+    # provider.  meta.regularMarketPrice is the live quote at fetch time, i.e. a
+    # price from after as_of_jst: it would leak into spot_vs_sma20 and the range
+    # centre, by as much as the run is late (up to 24h, FX-ASOF-LATE-RUN), and a
+    # backdated run would read today's price.  The live quote is fetched
+    # separately where one is wanted (fetch_live_spot_yahoo, execution layer).
+    current_spot = windows[-1].close_price
+
     provenance = MarketDataProvenance(
         vendor="yahoo_finance",
         feed_name=f"chart/{_YF_SYMBOL}",
@@ -270,7 +261,8 @@ class YahooFinanceFxMarketDataProvider:
     - Weekend bars (JST Saturday / Sunday) are discarded.
     - Canonical protocol window: ``[08:00 JST date D, 08:00 JST next business day)``.
     - Only windows whose end ≤ ``as_of_jst`` are returned (completed windows).
-    - ``current_spot`` is taken from ``meta.regularMarketPrice``.
+    - ``current_spot`` is the close of the newest completed window (no look-ahead;
+      the live ``meta.regularMarketPrice`` is not used).
 
     In tests, stub this class by monkeypatching ``fetch_snapshot`` or by
     patching ``urllib.request.urlopen``; no real network calls are made in tests.
@@ -500,7 +492,7 @@ class AlphaVantageXMarketDataProvider:
     - Weekend dates (Saturday / Sunday) are discarded.
     - Canonical protocol window: ``[08:00 JST date D, 08:00 JST next business day)``.
     - Only windows whose end ≤ ``as_of_jst`` are returned (completed windows).
-    - ``current_spot`` is taken from the close price of the most recent entry.
+    - ``current_spot`` is the close of the newest completed window (no look-ahead).
 
     In tests, stub this class by monkeypatching ``fetch_snapshot`` or by
     patching ``urllib.request.urlopen``; no real network calls are made in tests.

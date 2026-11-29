@@ -470,6 +470,7 @@ scripts/backfill_execution_history.py   # FX-EXEC-REPORTING
 | as_of (JST) | 追加日 | 理由 | 根拠 |
 |---|---|---|---|
 | 2026-10-23 | 2026-10-24 | provider (alpha_vantage) が 10/22 窓 (10/22 08:00 → 10/23 08:00) の日足を金曜 19:16 / 21:41 JST の 2 run の時点で公表しておらず、2 run とも `snapshot_lag_business_days=1` で 10/22 の既存 batch に繰り下げて `idempotent_skip`。最終 retry (10/24 00:47 JST) は営業日ガードで停止 (10/23 に繰り越す batch が無い)。10/23 の forecast batch が存在しないため判断を記録できず、`backfill_bar` も forecast 行を要するので埋まらない | `provider_health.csv` の generated_at 10/23 の 2 行 (as_of は繰り下げ後の 10/22、`lag=1 / True`)、Actions run 39981271718 の失敗ログ、PRICE-ALERT Issue #126 の stall 通知 (10/23 13:45Z) |
+| 2026-11-27 | 2026-11-29 | GitHub の遅延で金曜の 3 run がすべて JST 土曜 (00:22 / 02:31 / 05:03、cron から +9h59 / +10h08 / +8h40) に始まり、当時の営業日ガードが 3 run とも停止 (11/27 に繰り越す batch が無い)。11/27 の forecast batch が存在しないため判断を記録できず、`backfill_bar` も forecast 行を要するので埋まらない。FX-ASOF-LATE-RUN (金曜の batch を土曜 08:00 JST まで作る) 以後は同じ着地でも batch が作られるが、24 時間を過ぎた日は作り直さない | Actions run 46024300175 / 46042523039 / 46060960523 の失敗ログ (`Today (2026-11-28 JST) is not a protocol business day, and the previous business day (2026-11-27 JST) has no complete forecast batch to carry over.`)、`provider_health.csv` に generated_at 2026-11-27 の行が無い (3 run とも Step 1 で停止)、`docs/engine_review_2026_11_findings.md` §4 |
 
 ### 12.3 未決事項
 

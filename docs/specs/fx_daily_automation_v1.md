@@ -98,7 +98,10 @@ https://query2.finance.yahoo.com/v8/finance/chart/USDJPY=X?interval=1d&range=60d
 - No API key, no GitHub Secrets required.
 - Uses only stdlib `urllib.request`.
 - Returns the last 60 calendar days of daily OHLC bars.
-- `current_spot` is taken from `meta.regularMarketPrice` in the response.
+- `current_spot` is set to the `close_price` of the newest completed window, as for Alpha
+  Vantage. `meta.regularMarketPrice` (the live quote at fetch time) is not used: it is a price
+  from after `as_of_jst`, by as much as the run is late (FX-ASOF-LATE-RUN creates a batch up to
+  24h after its fixing).
 
 ### `HttpJsonFxMarketDataProvider` (optional, custom endpoint)
 
@@ -129,7 +132,7 @@ bars to protocol windows as follows (deterministic):
 
 | Provider | `current_spot` source |
 |---|---|
-| `YahooFinanceFxMarketDataProvider` | `meta.regularMarketPrice` from the API response |
+| `YahooFinanceFxMarketDataProvider` | `close_price` of the **newest completed window** (avoids look-ahead contamination; before FX-ASOF-LATE-RUN it read the live `meta.regularMarketPrice`) |
 | `AlphaVantageXMarketDataProvider` | `close_price` of the **newest completed window** (avoids look-ahead contamination) |
 | `HttpJsonFxMarketDataProvider` | `current_spot` field from the JSON payload |
 
@@ -260,18 +263,30 @@ One closed forecast window recovered by the outcome catch-up pass (§ Outcome ca
 
 Orchestration function in `automation.py`:
 
-1. Determine canonical `as_of_jst` (08:00 JST today). Two cases carry the run over to the
-   **previous business day, but only when that day's forecast batch is already complete**
-   (`_has_complete_forecast_batch`): (a) today is not a protocol business day (a delayed
-   Friday retry landing on Saturday JST — PR #130), or (b) the run starts **before today's
-   08:00 JST fixing** (a delayed Mon–Thu retry landing at 00:xx JST the next day —
-   FX-ASOF-FIXING). A carried-over run queries the provider for that previous day, so step
-   3's lag measurement and `provider_health.csv` record lag 0 / no fallback. In case (a)
-   an absent or partial batch raises (a genuine outage); in case (b) it falls through to
-   step 3's ordinary one-day fallback unchanged — an absent batch is still rescued, a
-   partial one still fails on the forecast workflow's partial-batch guard
+1. Determine canonical `as_of_jst`: **08:00 JST of the latest fixing at or before the run's
+   clock** (FX-ASOF-LATE-RUN). Business day d owns every run with
+   `d 08:00 ≤ now < d 08:00 + 24h` — Mon–Thu until the next business day's fixing, Friday until
+   **Saturday 08:00 JST** (a deadline set here; Friday's window itself runs to Monday 08:00).
+   GitHub starts the scheduled runs hours late (2026-11: +7h to +12h), so a run regularly starts
+   after midnight JST; it still belongs to the day that just ended. In that case:
+   - the day's batch is complete → the run is carried over (every remaining step is idempotent);
+   - no batch → the batch is created now. The delay does not change its inputs: the providers
+     return only windows that closed by `as_of_jst`, and `current_spot` is the newest such
+     window's close (Alpha Vantage and Yahoo). This relaxes FX-ASOF-FIXING's "never create a
+     forecast after the fixing" — which the one-day fallback already did for Mon–Thu — to an
+     explicit 24h period;
+   - a partial batch → the forecast workflow's partial-batch guard fails the run (unchanged).
+
+   A run between Saturday 08:00 and Monday 08:00 JST belongs to no business day: it carries over
+   to the previous business day (Friday) **only when that day's forecast batch is already
+   complete** (`_has_complete_forecast_batch`), and otherwise raises `... is not a protocol
+   business day, and the previous business day (...) has no complete forecast batch to carry
+   over ...` — a genuine outage (PR #130). Monday 00:00–08:00 JST is in this period: a batch is
+   never created before its own day's fixing. In every case the provider is queried for the day
+   the run belongs to, so step 3's lag measurement and `provider_health.csv` record lag 0 / no
+   fallback
 2. Fetch one USDJPY snapshot via `provider.fetch_snapshot(as_of_jst)`
-3. **Freshness guard** (orchestration layer): validate that the newest completed window in the snapshot is at most **1 business-day behind** `as_of_jst`; raises `ValueError` if the data is staler than that.  This check lives in `run_fx_daily_protocol_once`, not in the provider itself — direct callers of `fetch_snapshot` bypass this guard.
+3. **Freshness guard** (orchestration layer): validate that the newest completed window in the snapshot is at most **1 business-day behind** `as_of_jst`; raises `ValueError` if the data is staler than that.  This check lives in `run_fx_daily_protocol_once`, not in the provider itself — direct callers of `fetch_snapshot` bypass this guard.  A run that step 1 carried over, or that started after midnight JST (a late run), never takes the one-day fallback: it raises instead (`Refusing to move the as_of backwards` / `Refusing the one-day fallback`), since the fallback would move it to a window that has already closed.
 4. Build `FullWorkflowRequest` (UGH inputs) from the snapshot via `build_ugh_request_from_snapshot`
 5. Build `DailyForecastWorkflowRequest` using request builders (injects UGH request + baseline context)
 6. If `config.run_forecast_generation`: call `run_daily_forecast_workflow`; idempotent
@@ -447,7 +462,10 @@ Rationale:
 
 ### Triggers
 
-- `schedule`: `0 23 * * 0-4` (UTC) = 08:00 JST Mon–Fri
+- `schedule`: `23 5 * * 1-5`, `23 7 * * 1-5`, `23 11 * * 1-5` (UTC) = 14:23 / 16:23 / 20:23 JST
+  Mon–Fri; the 11:23 UTC run is the final retry (`FX_LAST_RETRY=1`). GitHub delivers them hours
+  late (2026-11: +7h to +12h), so they often start after midnight JST — see step 1 of
+  `run_fx_daily_protocol_once`
 - `workflow_dispatch`: manual trigger
 
 ### Permissions
