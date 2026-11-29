@@ -18,3 +18,10 @@
   (#112)、Milestone 18 同期
 - `2026-06/2026-06-27.md` — 2026-06 engine review program (planning + Task Brief 5 本、PR #114)
 - `2026-06/2026-06-28.md` — 2026-06 の 5 briefs 実装、engine default v2.5 (#116〜#120)
+- `2026-10/2026-10-01.md` — 2026-09 月次レビュー: engine v2.7 (#134)、fixing 前着地の繰り越し (#135)、findings +
+  briefs + replay script (#133)、policy encode (#136)
+- `2026-10/2026-10-08.md` — 3 sessions: UGH の売買価値の切り分けと執行層 v1 の spec / briefs、PR #138 → FX-EXEC-LAYER
+  (#139)、FX-EXEC-REPORTING (#140)
+- `2026-10/2026-10-17.md` — 週報 10/5 週・10/12 週 (#141)、backfill の本番 push、activation 日 10/8 の確定
+- `2026-10/2026-10-24.md` — 週報 10/19〜10/23、10/23 の執行層除外 (#142)、リピート注文モニタ廃止
+- `2026-10/2026-10-26.md` — 10/19 週の欠損補填 (10/22 窓確定、artifact 再生成)、週報 skill の規則 2 項目 (#143)
