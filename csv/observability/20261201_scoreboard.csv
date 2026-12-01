@@ -1,0 +1,9 @@
+strategy_kind,observation_count,direction_hit_count,direction_hit_rate,range_hit_count,range_hit_rate,state_proxy_hit_count,state_proxy_hit_rate,state_correctness_hit_count,state_correctness_hit_rate,mean_close_error_bp,median_close_error_bp,mean_magnitude_error_bp,last_updated_utc
+baseline_prev_day_direction,170,87,0.5118,,,,,,,41.94,28.17,27.02,2026-12-01T00:10:14Z
+baseline_random_walk,170,0,0.0,,,,,,,27.68,17.37,27.68,2026-12-01T00:10:14Z
+baseline_simple_technical,170,91,0.5353,,,,,,,40.22,31.33,22.5,2026-12-01T00:10:14Z
+ugh,26,12,0.4615,16,0.6154,26,1.0,,,27.34,18.64,27.18,2026-12-01T00:10:14Z
+ugh_v2_alpha,144,68,0.4722,117,0.8125,104,0.7376,41,0.3761,30.28,18.1,22.71,2026-12-01T00:10:14Z
+ugh_v2_beta,144,71,0.4931,113,0.7847,105,0.7447,44,0.4037,29.82,17.76,22.63,2026-12-01T00:10:14Z
+ugh_v2_delta,144,66,0.4583,115,0.7986,106,0.7518,44,0.4037,30.11,17.93,22.88,2026-12-01T00:10:14Z
+ugh_v2_gamma,144,68,0.4722,118,0.8194,106,0.7518,41,0.3761,30.07,18.04,22.82,2026-12-01T00:10:14Z
