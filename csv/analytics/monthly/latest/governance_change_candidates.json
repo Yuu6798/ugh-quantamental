@@ -11,7 +11,7 @@
   {
     "candidate_id": "CC-002",
     "category": "logic_audit",
-    "rationale": "UGH direction rate collapsed below 40% in confirmed volatility slice(s): normal (33%). Blended metrics mask this per-volatility failure; direction logic needs volatility-specific review.",
+    "rationale": "UGH direction rate collapsed below 40% in confirmed volatility slice(s): normal (23%). Blended metrics mask this per-volatility failure; direction logic needs volatility-specific review.",
     "expected_benefit": "Recover UGH direction accuracy in the collapsed volatility slice(s)",
     "expected_risk": "Volatility-specific direction logic may affect other slices",
     "owner": "unassigned",

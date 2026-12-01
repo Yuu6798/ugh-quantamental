@@ -1,6 +1,6 @@
 # FX Monthly Review v1 — USDJPY
 
-Generated: 2026-11-01T08:00:00+09:00
+Generated: 2026-12-02T08:00:00+09:00
 Window: 20 business days requested, 18 included, 2 missing
 
 ## Monthly Summary
@@ -10,65 +10,72 @@ Window: 20 business days requested, 18 included, 2 missing
 ## Review Flags
 
 - **regime_direction_collapse**: UGH direction rate collapsed below 40% in confirmed regime slice(s): trending (33%). Blended metrics mask this per-regime failure; direction logic needs regime-specific review.
-- **volatility_direction_collapse**: UGH direction rate collapsed below 40% in confirmed volatility slice(s): normal (33%). Blended metrics mask this per-volatility failure; direction logic needs volatility-specific review.
+- **volatility_direction_collapse**: UGH direction rate collapsed below 40% in confirmed volatility slice(s): normal (23%). Blended metrics mask this per-volatility failure; direction logic needs volatility-specific review.
 
 ## Strategy Performance
 
 | Strategy | N | Dir Hit | Dir Rate | Dir Rate (excl_flat) | Range Rate | State Persist | State Correct | Mean Err | Med Err | Mean Mag | Med Mag |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | ugh | 0 | 0 | - | - | - | - | - | - | - | - | - |
-| ugh_v2_alpha | 18 | 6 | 33.3% | 46.2% | 94.4% | 100.0% | 72.2% | 22.3 | 20.2 | 17.6 | 15.1 |
-| ugh_v2_beta | 18 | 7 | 38.9% | 53.8% | 94.4% | 100.0% | 72.2% | 22.1 | 20.9 | 17.2 | 14.0 |
-| ugh_v2_gamma | 18 | 6 | 33.3% | 46.2% | 94.4% | 100.0% | 72.2% | 22.2 | 19.9 | 17.7 | 15.0 |
-| ugh_v2_delta | 18 | 7 | 38.9% | 53.8% | 94.4% | 100.0% | 72.2% | 22.0 | 20.2 | 17.4 | 15.0 |
-| baseline_random_walk | 18 | 0 | 0.0% | - | - | - | - | 20.9 | 19.6 | 20.9 | 19.6 |
-| baseline_prev_day_direction | 18 | 11 | 61.1% | 61.1% | - | - | - | 28.2 | 19.9 | 19.8 | 17.4 |
-| baseline_simple_technical | 18 | 8 | 44.4% | 44.4% | - | - | - | 34.9 | 31.5 | 19.6 | 15.9 |
+| ugh_v2_alpha | 18 | 6 | 33.3% | 46.2% | 94.4% | 88.2% | 50.0% | 26.3 | 17.9 | 21.0 | 11.4 |
+| ugh_v2_beta | 18 | 5 | 27.8% | 33.3% | 94.4% | 88.2% | 50.0% | 26.8 | 17.8 | 20.6 | 10.4 |
+| ugh_v2_gamma | 18 | 5 | 27.8% | 41.7% | 94.4% | 88.2% | 50.0% | 26.3 | 17.7 | 21.2 | 12.1 |
+| ugh_v2_delta | 18 | 5 | 27.8% | 38.5% | 94.4% | 88.2% | 50.0% | 26.5 | 18.9 | 20.9 | 11.1 |
+| baseline_random_walk | 18 | 0 | 0.0% | - | - | - | - | 24.4 | 17.6 | 24.4 | 17.6 |
+| baseline_prev_day_direction | 18 | 8 | 44.4% | 44.4% | - | - | - | 39.8 | 24.2 | 20.4 | 16.4 |
+| baseline_simple_technical | 18 | 10 | 55.6% | 55.6% | - | - | - | 32.0 | 28.6 | 20.0 | 23.3 |
 
 ## Baseline Comparisons (delta vs UGH)
 
 | Baseline | Dir Acc Delta | Dir Acc Delta (excl_flat) | Close Err Delta | Mag Err Delta | State Delta |
 |---|---|---|---|---|---|
-| baseline_random_walk | -0.33 | -0.46 | -1.44 bp | +3.29 bp | - |
-| baseline_prev_day_direction | +0.28 | +0.15 | +5.88 bp | +2.19 bp | - |
-| baseline_simple_technical | +0.11 | 0.00 | +12.59 bp | +2.04 bp | - |
+| baseline_random_walk | -0.33 | -0.46 | -1.85 bp | +3.43 bp | - |
+| baseline_prev_day_direction | +0.11 | +0.08 | +13.55 bp | -0.65 bp | - |
+| baseline_simple_technical | +0.22 | 0.00 | +5.74 bp | -0.98 bp | - |
 
 ## State Metrics (UGH)
 
 | State | N | Dir Rate | Mean Err |
 |---|---|---|---|
-| setup | 72 | 36.1% | 22.2 |
+| failure | 4 | 0.0% | 27.1 |
+| setup | 68 | 30.9% | 26.4 |
 
 ## Regime Analysis (UGH, confirmed annotations)
 
 | Regime | N | Dir Rate | Mean Err |
 |---|---|---|---|
-| trending | 72 | 36.1% | 22.2 |
+| trending | 72 | 29.2% | 26.5 |
 
 ## Volatility Analysis (UGH, confirmed annotations)
 
 | Volatility | N | Dir Rate | Mean Err |
 |---|---|---|---|
-| high | 4 | 0.0% | 89.0 |
-| low | 8 | 75.0% | 20.2 |
-| normal | 60 | 33.3% | 18.0 |
+| high | 8 | 0.0% | 51.2 |
+| low | 12 | 75.0% | 4.4 |
+| normal | 52 | 23.1% | 27.8 |
 
 ## Intervention Risk Analysis (UGH, confirmed annotations)
 
 | Intervention Risk | N | Dir Rate | Mean Err |
 |---|---|---|---|
-| low | 68 | 38.2% | 18.2 |
-| medium | 4 | 0.0% | 89.0 |
+| low | 60 | 28.3% | 18.7 |
+| medium | 12 | 33.3% | 65.3 |
+
+## Event Tag Analysis (UGH, confirmed annotations)
+
+| Event Tag | N | Dir Rate | Mean Err |
+|---|---|---|---|
+| month_end | 4 | 100.0% | 6.1 |
 
 ## Provider Health Summary
 
-- **Total runs**: 59
+- **Total runs**: 54
 - **Success**: 19
 - **Failed**: 0
-- **Skipped**: 40
-- **Fallback adjustments**: 2
-- **Lagged snapshots**: 2
-- **Providers**: alpha_vantage (59)
+- **Skipped**: 35
+- **Fallback adjustments**: 4
+- **Lagged snapshots**: 4
+- **Providers**: alpha_vantage (54)
 
 ## Annotation Coverage
 
@@ -80,15 +87,15 @@ Window: 20 business days requested, 18 included, 2 missing
 
 ## Representative Successes
 
-1. **2026-10-29T08:00:00+09:00** — Predicted down (-3.6045141272760945 bp), Realized down (-6.9708491761732345 bp), Error: 3.4 bp
-2. **2026-10-29T08:00:00+09:00** — Predicted down (-3.4174739542697528 bp), Realized down (-6.9708491761732345 bp), Error: 3.6 bp
-3. **2026-10-29T08:00:00+09:00** — Predicted down (-3.3227774342767016 bp), Realized down (-6.9708491761732345 bp), Error: 3.6 bp
+1. **2026-11-26T08:00:00+09:00** — Predicted up (2.5237219095635486 bp), Realized up (3.1407035175886544 bp), Error: 0.6 bp
+2. **2026-11-12T08:00:00+09:00** — Predicted up (8.33153132589059 bp), Realized up (5.007197846903929 bp), Error: 3.3 bp
+3. **2026-11-12T08:00:00+09:00** — Predicted up (8.773023708325193 bp), Realized up (5.007197846903929 bp), Error: 3.8 bp
 
 ## Representative Failures
 
-1. **2026-10-22T08:00:00+09:00** — Predicted up (3.3268176103035767 bp), Realized down (-86.6375766774176 bp), Error: 90.0 bp
-2. **2026-10-22T08:00:00+09:00** — Predicted up (3.2242966612828172 bp), Realized down (-86.6375766774176 bp), Error: 89.9 bp
-3. **2026-10-22T08:00:00+09:00** — Predicted up (3.060545778202513 bp), Realized down (-86.6375766774176 bp), Error: 89.7 bp
+1. **2026-11-20T08:00:00+09:00** — Predicted up (13.25117215171218 bp), Realized down (-72.64074143653306 bp), Error: 85.9 bp
+2. **2026-11-20T08:00:00+09:00** — Predicted up (12.882968499462091 bp), Realized down (-72.64074143653306 bp), Error: 85.5 bp
+3. **2026-11-20T08:00:00+09:00** — Predicted up (12.414459898534172 bp), Realized down (-72.64074143653306 bp), Error: 85.1 bp
 
 ## Recommendation Summary
 

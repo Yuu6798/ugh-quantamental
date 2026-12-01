@@ -1,0 +1,9 @@
+strategy_kind,forecast_count,direction_hit_count,direction_hit_rate,range_hit_count,range_hit_rate,state_proxy_hit_count,state_proxy_hit_rate,state_correctness_hit_count,state_correctness_hit_rate,mean_abs_close_error_bp,median_abs_close_error_bp,mean_abs_magnitude_error_bp,median_abs_magnitude_error_bp,direction_hit_excl_flat_count,direction_obs_excl_flat,direction_hit_excl_flat_rate
+ugh,0,0,,0,,0,,0,,,,,,0,0,
+ugh_v2_alpha,18,6,0.3333,17,0.9444,15,0.8824,9,0.5,26.28,17.87,21.0,11.45,6,13,0.4615
+ugh_v2_beta,18,5,0.2778,17,0.9444,15,0.8824,9,0.5,26.8,17.81,20.55,10.37,5,15,0.3333
+ugh_v2_gamma,18,5,0.2778,17,0.9444,15,0.8824,9,0.5,26.28,17.7,21.21,12.05,5,12,0.4167
+ugh_v2_delta,18,5,0.2778,17,0.9444,15,0.8824,9,0.5,26.5,18.86,20.91,11.06,5,13,0.3846
+baseline_random_walk,18,0,0.0,0,,0,,0,,24.43,17.63,24.43,17.63,0,0,
+baseline_prev_day_direction,18,8,0.4444,0,,0,,0,,39.83,24.19,20.35,16.35,8,18,0.4444
+baseline_simple_technical,18,10,0.5556,0,,0,,0,,32.02,28.62,20.02,23.26,10,18,0.5556

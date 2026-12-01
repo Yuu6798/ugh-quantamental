@@ -1,6 +1,6 @@
 # FX Monthly Governance Summary v1
 
-**Review month**: 202610
+**Review month**: 202611
 **Overall judgment**: `logic_audit`
 
 ## Review Flags
@@ -12,18 +12,22 @@
 
 | Baseline | Dir Delta | Close Err Delta | Mag Err Delta |
 |---|---|---|---|
-| baseline_random_walk | -0.33 | -1.44 bp | +3.29 bp |
-| baseline_prev_day_direction | +0.28 | +5.88 bp | +2.19 bp |
-| baseline_simple_technical | +0.11 | +12.59 bp | +2.04 bp |
+| baseline_random_walk | -0.33 | -1.85 bp | +3.43 bp |
+| baseline_prev_day_direction | +0.11 | +13.55 bp | -0.65 bp |
+| baseline_simple_technical | +0.22 | +5.74 bp | -0.98 bp |
 
 ## Weekly Trends
 
 | Week | Obs | UGH Dir Rate | UGH Mean Err | Prov OK | Prov Fail | Fallback | Ann Cov |
 |---|---|---|---|---|---|---|---|
-| 20261005-20261009 | 28 | - |  | 5 | 0 | 0 | 100.0% |
-| 20261012-20261016 | 28 | - |  | 5 | 0 | 0 | 100.0% |
-| 20261019-20261023 | 28 | - |  | 4 | 0 | 2 | 100.0% |
-| 20261026-20261030 | 28 | - |  | 5 | 0 | 0 | 100.0% |
+| 20261102-20261106 | 28 | - |  | 5 | 0 | 0 | 100.0% |
+| 20261104-20261110 | 35 | - |  | 5 | 0 | 0 | 100.0% |
+| 20261109-20261113 | 28 | - |  | 5 | 0 | 0 | 100.0% |
+| 20261111-20261117 | 35 | - |  | 5 | 0 | 0 | 100.0% |
+| 20261116-20261120 | 28 | - |  | 5 | 0 | 0 | 100.0% |
+| 20261118-20261124 | 35 | - |  | 5 | 0 | 2 | 100.0% |
+| 20261123-20261127 | 21 | - |  | 4 | 0 | 4 | 100.0% |
+| 20261125-20261201 | 21 | - |  | 4 | 0 | 2 | 100.0% |
 
 ## Logic Audit Candidates
 
