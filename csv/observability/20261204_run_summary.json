@@ -9,7 +9,7 @@
   },
   "forecast_batch_id": "fb_USDJPY_20261204T080000_v1_ed171eeaede747e8",
   "outcome_id": "oc_USDJPY_20261203T080000_20261204T080000_v1_23d1176ed944aa54",
-  "forecast_created": true,
+  "forecast_created": false,
   "outcome_recorded": true,
   "evaluation_count": 7,
   "csv_paths": {
@@ -20,6 +20,6 @@
   "manifest_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/latest/manifest.json",
   "snapshot_lag_business_days": 0,
   "used_fallback_adjustment": false,
-  "run_status": "ok",
-  "generated_at_utc": "2026-12-04T06:11:23Z"
+  "run_status": "idempotent_skip",
+  "generated_at_utc": "2026-12-04T16:05:50Z"
 }
