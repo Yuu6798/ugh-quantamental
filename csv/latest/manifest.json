@@ -1,8 +1,8 @@
 {
-  "as_of_jst": "2026-12-03T08:00:00+09:00",
-  "generated_at_utc": "2026-12-03T13:36:08Z",
-  "forecast_batch_id": "fb_USDJPY_20261203T080000_v1_a044d83c23e25afa",
-  "outcome_id": "oc_USDJPY_20261202T080000_20261203T080000_v1_528320403eeeb7b8",
+  "as_of_jst": "2026-12-04T08:00:00+09:00",
+  "generated_at_utc": "2026-12-04T06:11:23Z",
+  "forecast_batch_id": "fb_USDJPY_20261204T080000_v1_ed171eeaede747e8",
+  "outcome_id": "oc_USDJPY_20261203T080000_20261204T080000_v1_23d1176ed944aa54",
   "evaluation_count": 7,
   "forecast_csv_path": "latest/forecast.csv",
   "outcome_csv_path": "latest/outcome.csv",
