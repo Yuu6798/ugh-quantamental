@@ -1,7 +1,7 @@
 {
   "report_kind": "fx_execution",
   "execution_version": "x1",
-  "generated_at_utc": "2026-12-04T19:47:20.841730+00:00",
+  "generated_at_utc": "2026-12-07T09:17:03.994534+00:00",
   "window": {
     "start_as_of_jst": null,
     "end_as_of_jst": null
@@ -235,7 +235,9 @@
       }
     },
     "passed": false,
-    "blocked_reasons": []
+    "blocked_reasons": [
+      "missing_evaluations"
+    ]
   },
   "inventory": {
     "incomplete_batches": {
@@ -243,8 +245,15 @@
       "items": []
     },
     "missing_evaluations": {
-      "count": 0,
-      "items": []
+      "count": 1,
+      "items": [
+        {
+          "forecast_batch_id": "fb_USDJPY_20261204T080000_v1_ed171eeaede747e8",
+          "execution_version": "x1",
+          "as_of_jst": "2026-12-04T08:00:00+09:00",
+          "window_end_jst": "2026-12-07T08:00:00+09:00"
+        }
+      ]
     },
     "incomplete_decision_batches": {
       "count": 0,
