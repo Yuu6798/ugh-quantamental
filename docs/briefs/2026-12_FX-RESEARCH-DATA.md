@@ -24,23 +24,32 @@ USDJPY の日足を、本番と同じ取得元・同じ足の定義 (alpha_vanta
       - 土日の日付は数えずに捨てる (`_av_date_to_window` と同じ)
       - `skipped_entries` に数えるもの: OHLC を数値にできない entry、日付として読めない entry、平日なのに
         `_av_date_to_window` が `None` を返した entry
+      - 判定の順序 (1 つの entry はどれか 1 つにだけ当たる): 日付として読めない → `skipped_entries`。土日 → 数えない。
+        日付が `fetched_at_utc` の UTC の日付以降 → `dropped_incomplete`。OHLC を数値にできない、または窓にできない →
+        `skipped_entries`。それ以外は窓にする
       - 時系列が空 (`Note` / `Information` だけの応答) は、`_parse_av_snapshot` と同じ文言
         `Alpha Vantage returned no time-series data. API message: ...` の `FxDataFetchError`
 - [ ] `AlphaVantageXMarketDataProvider.fetch_daily_history() -> AvDailyHistory` (new): `FX_DAILY` を
-      `outputsize=full` で取得し、上の純関数に渡す。時系列が空の応答に対する retry は `fetch_snapshot` と同じ回数・同じ
+      `outputsize=full` で取得し、上の純関数に渡す。`fetched_at_utc` は request を送る前の時刻で、`retrieved_at_utc` は
+      それと同じ値にする。時系列が空の応答に対する retry は `fetch_snapshot` と同じ回数・同じ
       待ち時間にする (retry の loop を private な helper に切り出してよい。`fetch_snapshot` の挙動と
       `_AV_OUTPUT_SIZE = "compact"` は変えず、既存の `tests/fx_protocol/test_data_sources_alphavantage.py` が無変更で通る)
 - [ ] test (`tests/fx_protocol/test_data_sources_alphavantage.py` に追加。network なし、時計に依存しない):
-      正常な payload、`fetched_at_utc` 当日と翌日の entry を含む payload (どちらも入らず `dropped_incomplete` が 2)、
-      土日の entry (数えない)、数値にできない entry と壊れた日付 (`skipped_entries`)、`Information` だけの payload
-      (retry の後に上の文言。API message が例外に入る)
+      正常な payload、`fetched_at_utc` 当日と翌日の entry を含む payload (2 つとも平日の日付にする。どちらも入らず
+      `dropped_incomplete` が 2)、土日の entry (数えない)、数値にできない entry と壊れた日付 (`skipped_entries`)、
+      `Information` だけの payload (retry の後に上の文言。API message が例外に入る)。
+      切り捨ての境界は次の 3 つで固定する (窓の終わりで切る実装では通らない):
+      - 月〜木の日付の entry は、`fetched_at_utc` が同じ日の 23:30 UTC なら捨てる (窓の終わりは 30 分前に過ぎている)
+      - 前日の日付の entry は残す
+      - 金曜の日付の entry は、`fetched_at_utc` が土曜 (UTC) なら残す (窓の終わりは月曜 08:00 JST でまだ先)
 
 ### B. 保存の形式と loader (`src/ugh_quantamental/fx_research/history.py`、package ごと new)
 - [ ] `write_daily_history(windows, out_dir, *, vendor, feed_name, retrieved_at_utc, skipped_entries, dropped_incomplete)`
       (new) が次の 2 つを書く
       - `usdjpy_daily_alpha_vantage.csv` (new): 列は `window_start_jst,window_end_jst,open_price,high_price,low_price,close_price`
         (`FxCompletedWindow` の field 名)。時刻は ISO 8601 (+09:00)、古い順、数値は `repr(float)`
-      - `manifest.json` (new): `vendor`、`feed_name`、`retrieved_at_utc`、`row_count`、`first_window_start_jst`、
+      - `manifest.json` (new): `vendor` (`alpha_vantage`)、`feed_name` (`FX_DAILY/USDJPY`。どちらも `_parse_av_snapshot` が
+        provenance に入れる値と同じで、script が渡す)、`retrieved_at_utc`、`row_count`、`first_window_start_jst`、
         `last_window_start_jst`、`skipped_entries`、`dropped_incomplete`、`non_contiguous_joins` (`window_end_jst` が次の行の
         `window_start_jst` と一致しない箇所の数)、`missing_weekdays` (最初と最後の窓の間で、窓が無い月〜金の日数)、
         `sha256` (CSV の bytes)
@@ -93,7 +102,8 @@ USDJPY の日足を、本番と同じ取得元・同じ足の定義 (alpha_vanta
 - 本番の snapshot に残る 284 窓 (2025-11-05〜2026-12-07) には、不連続も平日の欠けも無い (2025-12-25 と 2026-01-01 の足も
   ある)。古い年については分からないので、manifest の `non_contiguous_joins` と `missing_weekdays` で確かめる。
 - branch の名前と「workflow だけが書く」という方針は planning Open Question 3 の案で、merge のときにユーザーが決める。
-- `AvDailyHistory` は `NamedTuple` でも frozen な dataclass でもよい (`data_sources.py` の外には公開しない)。
+- `AvDailyHistory` は `NamedTuple` でも frozen な dataclass でもよい。`data_sources.py` に置き、script がそれを受け取って
+  `write_daily_history` に渡す (`fx_research` からは import しない)。
 
 ## Required Outputs
 - Branch name: `codex/fx-research-data`

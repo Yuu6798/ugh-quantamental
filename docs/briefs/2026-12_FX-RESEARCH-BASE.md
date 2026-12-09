@@ -18,7 +18,8 @@ module だけ)。
 - [ ] `build_snapshot_at(windows, as_of_jst, *, provenance, max_history=100) -> FxProtocolMarketSnapshot | None` (new)。
       `window_end_jst <= as_of_jst` の窓だけを使い、その最後の窓が `as_of_jst` ちょうどで終わり、かつ 20 本以上あるとき
       だけ snapshot を返す (それ以外は `None`)。`completed_windows` は最後の `max_history` 本、`current_spot` は最後の窓の
-      終値、`pair` は USDJPY。本番の alpha_vantage の snapshot と同じ作り (`_parse_av_snapshot`)
+      終値、`pair` は USDJPY。本番の alpha_vantage の snapshot と同じ作り (`_parse_av_snapshot`)。`max_history` が
+      20 未満なら `ValueError`
 - [ ] `build_decision_points(windows, *, provenance, max_history=100) -> DecisionPointSet` (new)。各窓 W を結果の窓として、
       `build_snapshot_at(windows, W.window_start_jst, ...)` が snapshot を返すものだけを判断点にする
       - `DecisionPoint` (new): `snapshot`、`outcome_window`、`lookback_has_gap` (snapshot の直近 20 本の間の 19 個の
@@ -45,9 +46,9 @@ module だけ)。
 | engine の的中 | forecast が `up` か `down` で、変化が 0 でない日の 2×2。n は 4 つのマスの合計、的中率は `(up かつ上昇 + down かつ下落) / n`、`pu` は `up` の日の割合、`qu` は上昇した日の割合、「同じ頻度で up を出した場合」は `pu × qu + (1 − pu)(1 − qu)` |
 | 符号 × 変化 | すべての判断点について、forecast が `up` なら +変化、`down` なら −変化、`flat` なら 0。平均、標本標準偏差 (n − 1)、t は `平均 / (標準偏差 / sqrt(n))` |
 | 相関 | Pearson と Spearman (同順位は平均順位)。入力と変化の全判断点 (0 を含む) |
-| 3 分位 | 入力の昇順に並べ (同値は日付順)、`k = n // 3` として下位 k 本・中位 k 本・残り。各群の平均 |
+| 3 分位 | 入力の昇順に並べ (同値は日付順)、`k = n // 3` として下位 k 本・中位 k 本・残り。各群について、結果 (値幅や \|変化\|) の平均を出す |
 | 値幅の入力の bp 化 | `trailing_mean_range / current_spot × 10_000` |
-| `None` を返す条件 | 相関は n < 3 または片方の分散が 0。符号別の z は片方の群が 0 本、または `p` が 0 か 1。t は n < 2 または標準偏差が 0。対比較の z は b + c = 0 |
+| `None` を返す条件 | 相関は n < 3 または片方の分散が 0。符号別の上昇率はその群が 0 本、z は片方の群が 0 本、または `p` が 0 か 1。engine の的中は n = 0。t は n < 2 または標準偏差が 0。対比較の z は b + c = 0。3 分位は n < 3 |
 
 - [ ] test: 手で数えられる小さな例 (10〜20 行) で各定義の値を固定する。変化が 0 の日、入力が 0 の日、同順位、
       `None` の各条件を含む
@@ -62,7 +63,8 @@ module だけ)。
 - [ ] `registry.py` (new) と `docs/research/candidate_registry.json` (new、初期値は候補 0 件)。候補 1 件は frozen な
       pydantic model: `candidate_id`、`registered_on`、`definition`、`parameters`、`status`、`holdout_read_on` (日付か null)、
       `trials` (試した組み合わせの list。既定は空)、`notes`
-      - `status` は 5 値: `registered`、`eligible_for_holdout` (研究期間で planning §3.5 の R1〜R5 を満たした)、
+      - `status` は 5 値: `registered`、`eligible_for_holdout` (planning §3.5 の「判定の順序」の条件を研究期間で満たした。
+        A の R1〜R5、または B の R1 (t ≥ 2.0) と R3〜R5)、
         `tier_a`、`tier_b`、`rejected`
       - 読み込み時に `ValueError` にするもの: ID の重複、未知の `status`、候補が 12 件を超える
         (`MAX_CANDIDATES = 12` (new)、planning §3.4)、`tier_a` か `tier_b` なのに `holdout_read_on` が空
@@ -103,7 +105,8 @@ module だけ)。
       同じ `HAS_SQLALCHEMY` の skipif を付ける): 決定的に作った合成の日足 (300 本以上、平日の欠けを 1 か所含む) で、
       出力の主要な数値、`lookback_has_gap` の数、`--expected-decision-days` の不一致を確かめる。照合は、同じ合成の
       日足から同じ手順で作った `forecast.csv` を `tmp_path` に置いて、一致 (exit code 0)、1 行を書き換えた不一致、
-      `--expected-validated` の不一致、範囲外の行、食い違う重複、のそれぞれを確かめる
+      `--expected-validated` の不一致、範囲外の行、食い違う重複、範囲の中なのに snapshot を作れない行 (平日の欠けの
+      直後の日)、のそれぞれを確かめる
 
 ### E. 文書
 - [ ] `docs/specs/fx_research_base_v1.md` に §2 以降を足す: 判断点の定義と出さない条件・`lookback_has_gap`、B の表、
@@ -145,11 +148,12 @@ module だけ)。
   snapshot 173 本で、同じ窓の OHLC が snapshot によって違う例は 0 件)。
 - 照合の参考値 (review で突き合わせる): 2026-12-08 までの archive では、対象は 88 日 × 4 variant の 352 件 (v2.6 が 164、
   v2.7 が 108、v2.8 が 80)。`history/*/*/forecast.csv` の該当行は重複を含めて 412 行。yahoo 由来で対象外になるのは
-  2026-09-29 の 4 行。forecast は結果の窓が終わる約 24 時間前に作られるので、archive の最新の日は長期データより
-  1 日先に出ることがあり、そのときは「範囲外」になる。
+  2026-09-29 の 4 行。「範囲外」になるのは、archive が長期データより新しいとき (長期データを取った後の日の forecast)。
+  同じ日かそれより後に取った長期データなら、archive の最新の日も照合できる。
 - `MarketDataProvenance` は `_parse_av_snapshot` と同じ値で埋める (`vendor`・`feed_name`・`retrieved_at_utc` は manifest から)。
 - B の定義は、planning §1.1 の 12 か月の数字 (264 判断点。変化が 0 の日は 2026-01-01 と 2026-12-02 の 2 日) を作った
-  scratch 分析と同じもの。調査の既視期間の出力は、同じ期間についてこれと一致するはずで、review で突き合わせる。
+  scratch 分析と同じもの。review では、本番の snapshot に残る 284 窓を `write_daily_history` で書いた CSV に調査を
+  走らせ (判断点 264)、§1.1 と突き合わせる。
 - 合成の日足は、乱数を使わずに式で作る (例: 正弦波の和に小さな傾きを足す)。平日の欠けを入れると、その直後の 1 点が
   `skipped_stale`、続く 19 点が `lookback_has_gap` になる。
 
@@ -157,7 +161,7 @@ module だけ)。
 - Branch name: `codex/fx-research-base`
 - PR title: `feat(research): point-in-time decision points, pinned metrics, splits and registry, input validity study`
 - Expected files changed: 上の IN のとおり
-- Required tests: A の判断点と先読みなし、B の定義、C の境界・guard・登録簿、D の調査と照合 5 通り
+- Required tests: A の判断点と先読みなし、B の定義、C の境界・guard・登録簿、D の調査と照合 6 通り
 
 ## Done When
 - All acceptance criteria are checked
@@ -165,4 +169,4 @@ module だけ)。
 - `pytest -q` passes
 - PR body starts with a Completion Summary
 - Completion Summary に、合成データでの `input_validity.md` の冒頭 (sha256・判断点の数・`lookback_has_gap` の数) と、
-  照合の 5 通りの test 名を示す
+  照合の 6 通りの test 名を示す

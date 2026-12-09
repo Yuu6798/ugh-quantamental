@@ -27,7 +27,8 @@
       分かるようにする: `FX Daily Protocol (...)` / `FX Price Alert (...)` の括弧の中は、`source` の値、無ければ
       `github.event_name` (planning §3.7 の「人の操作」を run の一覧から数えるため)
 - [ ] 「Run FX daily protocol」step の最初で、`FX_LAST_RETRY` の値・`github.event_name`・`source` を 1 行 echo する
-      (merge 後に上の対応を run のログで確かめるため)
+      (merge 後に上の対応を run のログで確かめるため)。値は step の `env:` で受けて shell 変数として echo する
+      (`${{ ... }}` を `run:` の中に直接書かない)
 - [ ] `scripts/run_fx_daily_protocol.py` は挙動を変えない。docstring と comment の「manual dispatch は常に final」
       という説明 (`FX_LAST_RETRY` の項と、`Final scheduled retry or manual dispatch` の comment) だけを新しい対応に直す
 
@@ -91,7 +92,9 @@
         (`test_evaluate_alerts_end_to_end_monday_morning_no_false_clear` は含まない)。このうち
         `test_monday_morning_without_was_active_does_not_yet_fire` は期待が逆になる (意図した変更): 月曜 09:00 に
         forecast が木曜分のままなら、前回の状態が無くても active。`test_monday_morning_stays_active_no_false_clear` と
-        `test_true_clear_when_mondays_forecast_appears` は、期待日が月曜 (8/31) から金曜 (8/28) に変わる
+        `test_true_clear_when_mondays_forecast_appears` は、期待日が月曜 (8/31) から金曜 (8/28) に変わる。
+        日時を変えずに残す場合は `grace_hours=14` を渡す (22:00 JST の締切を前提にした日時なので。たとえば
+        `test_gap_when_forecast_missing_after_cutoff` の金曜 22:00 は、24 では inactive になる)
       - `TestEvaluateAlertsSuppression::test_data_gap_fires_once_then_suppressed_across_polls` (金曜 22:00 に発火する
         前提。既定が 24 になるので、発火を土曜 08:00 以降に置き直す)
 
@@ -115,8 +118,9 @@
       - 締切 = d の `--deadline-jst` (JST)。締切が `--as-of-utc` より後の日は `pending` (集計に入れない)
       - 作成時刻 = `run_status` が `ok` で `as_of_jst` の日付が d の行のうち、最も早い `generated_at_utc`
       - `on_time`: 作成時刻 ≤ 締切 / `late`: 作成時刻 > 締切 / `missing`: `ok` の行が無い
-      - `provider_lag_seen`: `generated_at_utc` が [d 08:00 JST, 翌暦日 08:00 JST) にあり、
-        `snapshot_lag_business_days` ≥ 1 の行がある (`as_of_jst` が前の営業日の行でも、生成された日 d に付ける)
+      - `provider_lag_seen`: `generated_at_utc` が [d 09:00 JST, 翌暦日 08:00 JST) にあり、
+        `snapshot_lag_business_days` ≥ 1 の行がある (`as_of_jst` が前の営業日の行でも、生成された日 d に付ける)。
+        09:00 JST より前の lag 行は数えない (足が確定する前なので、provider の遅れとは言えない。planning §1.4)
 - [ ] 出力: 日ごとの表と要約。`--out-dir` があれば `ops_timeliness.md` と `ops_timeliness.csv` (new) を書き、無ければ
       markdown を stdout に出す
       - 表の列: `date` (YYYY-MM-DD)、`weekday` (`Mon`〜`Fri`)、`status`、`first_ok_generated_at_jst`
@@ -133,14 +137,18 @@
       締切ちょうど (on_time) と 1 秒後 (late)、`idempotent_skip` の行だけの日 (missing)、`ok` が 2 行ある日 (早い方)、
       翌日未明に作られた batch (late)、lag 行の帰属 (`as_of_jst` が前の営業日でも生成された日に付く)、週末をまたぐ
       streak、lag のある日を飛ばす streak、`--as-of-utc` より後の行の無視、を確かめる。CLI は `tmp_path` の小さな CSV で
-      `--require-streak` の exit code 0 / 1 と、入力不備の 2 を確かめる
+      `--require-streak` の exit code 0 / 1、`--excuse-provider-lag` を付けると 1 が 0 に変わる例、入力不備の 2 を
+      確かめる。09:00 JST より前の lag 行だけの日は `provider_lag_seen` が false になることも確かめる
 
 ### F. 契約の test `tests/ops/test_workflow_contracts.py` (new、stdlib だけ。workflow を text として読む)
 - [ ] `.github/workflows/` のうち `git push origin HEAD:"$FX_DATA_BRANCH"` を含む file はすべて、
-      `group: fx-daily-data-writer` と `cancel-in-progress: false` を含む
-- [ ] `fx-daily-protocol.yml`: `last_retry` と `source` の input 定義、`github.event.inputs.last_retry` の参照、
-      `run-name:`、A の echo の行があり、D で削除した 3 つの step 名と `action-send-mail` が無い
-- [ ] `fx-price-alert.yml`: `group: fx-price-alert`、`FX_ALERT_GAP_GRACE_HOURS`、`source` の input 定義、`run-name:` がある
+      `group: fx-daily-data-writer` と `cancel-in-progress: false` を含む。この検出で B の 4 つの file がすべて見つかる
+      ことも確かめる (push の行の書き方が変わって検出から漏れたときに落ちるように)
+- [ ] `fx-daily-protocol.yml`: `last_retry` と `source` の input 定義、`github.event.inputs.last_retry || '1'` と
+      `github.event.inputs.source` の参照、`run-name:`、A の echo の行があり、D で削除した 3 つの step 名と
+      `action-send-mail` が無い
+- [ ] `fx-price-alert.yml`: `group: fx-price-alert`、`FX_ALERT_GAP_GRACE_HOURS`、`source` の input 定義、
+      `github.event.inputs.source` を使った `run-name:` がある
 - [ ] B の 5 つの workflow すべてに `timeout-minutes:` があり、`queue:` が無い
 
 ### G. 文書
@@ -157,11 +165,12 @@
       対応、concurrency と `timeout-minutes`、「主な起動は外部スケジューラ、cron 3 本は予備」であることを書く
 - [ ] `docs/specs/fx_ops_schedule_v1.md` (new):
       - 起動の契約: `POST /repos/{owner}/{repo}/actions/workflows/{file}/dispatches`、body は `ref` (`main`) と
-        `inputs` (`last_retry`、`source`)。fine-grained token に要る権限は repository permission の Actions
-        (read and write)
+        `inputs`。`inputs` は workflow ごとに違う: `fx-daily-protocol.yml` は `last_retry` と `source`、
+        `fx-price-alert.yml` は `source` だけ (定義に無い input を送ると起動が拒まれるので、body を使い回さない)。
+        fine-grained token に要る権限は repository permission の Actions (read and write)
       - 時刻表: planning §4 Stage 1 の表を写す (暫定であることと、planning が正であることを書く)
       - concurrency: 2 つの group。待機できるのは group ごとに 1 本で、待機中の run は新しい run に置き換えられて
-        cancelled になる。同じ group の run が 3 本、1 本の実行時間 (1 分未満) のうちに重なったときだけ起きる。
+        cancelled になる。同じ group の run が 3 本、1 本の実行時間 (ふつう 1 分未満) のうちに重なったときだけ起きる。
         置き換えられたのが daily なら次の起動が補うが、週次・月次の pipeline と `last_retry=1` の run は補われない
         ので、cancelled になっていたら起動し直す
       - O1 の測り方: E の定義。`generated_at_utc` は run の中の時刻で、push は同じ job の中で続くこと。記録が残らない
@@ -213,9 +222,12 @@
 - 参考値 (review で突き合わせる): 2026-12-08 までの記録に E の定義を当てると、2026-10-01〜12-08 の 49 営業日は
   `on_time` 2 (12/1・12/2)、`late` 45、`missing` 2 (10/23・11/27)。`provider_lag_seen` は 10/23 と 11/23〜11/26。
   11/23〜11/26 は provider の遅れではなく、#146 より前の run が JST の翌日未明に始まって付いた lag 行 (findings §4.3 の
-  「偽の lag」) で、定義どおりに拾われる。
-- 既定の `24` で 2026-11-02〜12-08 を再生すると、gap の発火は 11/27 の 1 回 (本物)。`14` だと 7 回で、うち 6 回は
-  batch が後から届いた日。
+  「偽の lag」) で、定義どおりに拾われる。lag の行を 08:00 JST から数えると、全期間で 2026-03-31 だけが余分に付く
+  (08:26 JST の run の lag 行。足が確定する前)。
+- gap の再生 (2026-11-02〜12-08。既存の alert の cron が予定どおり届いたとして、実際の batch の作成時刻に当てる):
+  新しい規則の既定 `24` では発火は 1 回 (本物の 11/27)。`14` では 7 回で、うち 6 回は batch が後から届いた日。
+  `1.5` では 24 回 (スケジューラを使い始める前に `1.5` にしない)。今の規則では 3 回 (11/17・11/23・12/7) で、
+  どれも batch が後から届いた日に立ち、11/23 の分は 12/1 まで解除されず、本物の 11/27 がその中に埋もれる。
 - script の test は、既存の `tests/scripts/` と同じく `importlib` で file から読み込む。
 
 ## Required Outputs
