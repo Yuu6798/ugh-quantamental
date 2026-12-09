@@ -26,14 +26,21 @@
 ## Next up
 
 Milestones 1–18 and the 2026-05 engine review (Phases P0–P4 + Phase B) are
-complete. There is no committed next milestone.
+complete.
 
-The natural next major direction is an **execution / trading layer** that
-consumes engine outputs (state lifecycle, conviction, `expected_close_change_bp`,
-per-variant `expected_range`) for position sizing — the prerequisite-integration
-goal that `docs/engine_review_2026_05_planning.md` §8 / §11.3 deferred to a
-trading system. This is a large new scope and requires its own planning doc in
-`docs/specs/` before implementation.
+The next program is **automated operation** (2027): raise the tool to the
+maturity where it can run unattended on a paper account. Plan, gates and
+cross-cutting contracts: `docs/auto_ops_2027_planning.md`. Engine v2.8 and
+execution layer `x1` stay frozen as the comparison baseline.
+
+| # | Milestone (planned) | Stage |
+|---|---|---|
+| 19 | Research base: long daily history, point-in-time inputs, metrics, trial registry | 2 |
+| 20 | Scheduled run and monitoring: external trigger, stall alerts, data guards | 1 |
+| 21 | Non-price inputs with publication times | 2 |
+| 22 | Pre-registered candidate rules and the research gate | 2 |
+| 23 | Order placement and risk controls: venue abstraction, ledger, reconciliation, limits | 3 |
+| 24 | Three-month unattended run on a paper account | 4 |
 
 ## Validation commands
 
