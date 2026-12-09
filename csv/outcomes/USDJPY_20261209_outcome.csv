@@ -1,0 +1,2 @@
+outcome_id,pair,window_start_jst,window_end_jst,realized_open,realized_high,realized_low,realized_close,realized_direction,realized_close_change_bp,realized_range_price,event_happened,event_tags,schema_version,protocol_version,market_data_vendor,market_data_feed_name,market_data_price_type,market_data_resolution,market_data_timezone
+oc_USDJPY_20261208T080000_20261209T080000_v1_12876a2b6768468d,USDJPY,2026-12-08T08:00:00+09:00,2026-12-09T08:00:00+09:00,160.38,160.84,160.13,160.75,up,23.070208255393723,0.710000000000008,False,,v1,v1,alpha_vantage,FX_DAILY/USDJPY,mid,1d,UTC
