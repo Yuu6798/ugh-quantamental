@@ -24,6 +24,7 @@
 - 2026-11-10: 週報 2 本 (10/26 週・11/2 週、土曜 Routine) と 2026-10 月次ロジックレビュー — 147 日 replay で方向入力はドリフト以上の情報なし・conviction は 8 月以降逆転・gravity は上向き補正、方向側候補は全て不採用。予測幅の conviction 結合を外す **engine v2.8** を、縮小が主である点と 7 月 §5.6・9 月 §5.3 の前例との緊張を明記したうえでユーザー承認 (PR #144、Codex 0 件、merge `4eafa5a`)。
 - 2026-11-10: (Session 2) STATUS.md の section 構造を discipline test 化 (PR #145) — 見出しは 3 つが 1 回ずつ・順に、他の `## ` 行なし、本文中の見出し文字列は閉じた code span 内。#144 の sweep で起きた split 事故と断片なしの変種を検出、履歴 38 版で誤検出 0。
 - 2026-11-29: 週報 3 本 (11/9・11/16・11/23 週、土曜 Routine) と 2026-11 月次ロジックレビュー (報告のみ、engine は変えない)。11/27 の forecast 欠落の原因 (as_of の決め方) を FX-ASOF-LATE-RUN で修正し、yahoo の spot の先読み除去・11/27 の執行層除外とあわせて PR #146 (セルフレビュー agent の指摘 2 件を反映、Codex 2 rounds / 0 件、merge `2b2ca1a`)。
+- 2026-12-09: 週報 11/30 週 (12/5 の土曜 Routine)。UGH 予測の振り返り (方向は初期から改善なし、入力は直近 20 本の日足だけ、値幅は有効) を受け、ユーザーが自動運用化へ方針を決定。planning doc `docs/auto_ops_2027_planning.md` と brief 3 本 (FX-RESEARCH-DATA / FX-RESEARCH-BASE / FX-OPS-SCHEDULE) を起草し、検証 agent 2 本 × 2 回と Codex 1 件を反映して PR #147 (merge `eb969d3`)。
 
 <!--
 新規エントリのテンプレート:
