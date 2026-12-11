@@ -1,5 +1,5 @@
 {
-  "as_of_jst": "2026-12-10T08:00:00+09:00",
+  "as_of_jst": "2026-12-11T08:00:00+09:00",
   "provider_name": "alpha_vantage",
   "versions": {
     "theory_version": "v2",
@@ -7,19 +7,19 @@
     "schema_version": "v1",
     "protocol_version": "v1"
   },
-  "forecast_batch_id": "fb_USDJPY_20261210T080000_v1_4c243cf793b1f42f",
-  "outcome_id": "oc_USDJPY_20261209T080000_20261210T080000_v1_b4692f49d847bf2a",
-  "forecast_created": false,
+  "forecast_batch_id": "fb_USDJPY_20261211T080000_v1_b06e85a7035f7f31",
+  "outcome_id": "oc_USDJPY_20261210T080000_20261211T080000_v1_aa5806b62a32e26f",
+  "forecast_created": true,
   "outcome_recorded": true,
   "evaluation_count": 7,
   "csv_paths": {
-    "forecast_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/forecasts/USDJPY_20261210_forecast.csv",
-    "outcome_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/outcomes/USDJPY_20261210_outcome.csv",
-    "evaluation_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/evaluations/USDJPY_20261210_evaluation.csv"
+    "forecast_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/forecasts/USDJPY_20261211_forecast.csv",
+    "outcome_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/outcomes/USDJPY_20261211_outcome.csv",
+    "evaluation_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/evaluations/USDJPY_20261211_evaluation.csv"
   },
   "manifest_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/latest/manifest.json",
-  "snapshot_lag_business_days": 1,
-  "used_fallback_adjustment": true,
-  "run_status": "idempotent_skip",
-  "generated_at_utc": "2026-12-11T00:22:49Z"
+  "snapshot_lag_business_days": 0,
+  "used_fallback_adjustment": false,
+  "run_status": "ok",
+  "generated_at_utc": "2026-12-11T04:31:04Z"
 }

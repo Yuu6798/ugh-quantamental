@@ -1,7 +1,7 @@
 {
-  "as_of_jst": "2026-12-10T08:00:00+09:00",
+  "as_of_jst": "2026-12-11T08:00:00+09:00",
   "pair": "USDJPY",
-  "current_spot": 161.02,
+  "current_spot": 161.61,
   "provider_name": "alpha_vantage",
   "market_data_provenance": {
     "vendor": "alpha_vantage",
@@ -9,17 +9,9 @@
     "price_type": "mid",
     "resolution": "1d",
     "timezone": "UTC",
-    "retrieved_at_utc": "2026-12-10T01:36:02.291687+00:00"
+    "retrieved_at_utc": "2026-12-11T04:31:03.912635+00:00"
   },
   "completed_windows": [
-    {
-      "window_start_jst": "2026-07-23T08:00:00+09:00",
-      "window_end_jst": "2026-07-24T08:00:00+09:00",
-      "open_price": 163.13,
-      "high_price": 163.98,
-      "low_price": 162.98,
-      "close_price": 163.85
-    },
     {
       "window_start_jst": "2026-07-24T08:00:00+09:00",
       "window_end_jst": "2026-07-27T08:00:00+09:00",
@@ -811,9 +803,17 @@
       "high_price": 161.68,
       "low_price": 160.65,
       "close_price": 161.02
+    },
+    {
+      "window_start_jst": "2026-12-10T08:00:00+09:00",
+      "window_end_jst": "2026-12-11T08:00:00+09:00",
+      "open_price": 161.06,
+      "high_price": 161.73,
+      "low_price": 160.72,
+      "close_price": 161.61
     }
   ],
   "completed_window_count": 100,
-  "newest_completed_window_end_jst": "2026-12-10T08:00:00+09:00",
-  "generated_at_utc": "2026-12-10T01:36:02Z"
+  "newest_completed_window_end_jst": "2026-12-11T08:00:00+09:00",
+  "generated_at_utc": "2026-12-11T04:31:04Z"
 }
