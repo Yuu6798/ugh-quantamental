@@ -1,6 +1,6 @@
 # FX Execution Report — 2026-12-07 to 2026-12-11
 
-Generated: 2026-12-11T04:31:04.511080+00:00
+Generated: 2026-12-12T04:21:51.057517+00:00
 Current execution_version: x1
 Rows in window: 24 (4 complete batches)
 

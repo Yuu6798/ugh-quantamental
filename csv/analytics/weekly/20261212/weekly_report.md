@@ -1,6 +1,6 @@
 # FX Weekly Report v2 — 20261207 to 20261211
 
-Generated: 2026-12-11T04:31:04Z
+Generated: 2026-12-12T04:21:51Z
 Report date (JST): 2026-12-12T08:00:00+09:00
 Business days: 5
 Total observations: 28
@@ -89,13 +89,13 @@ Annotated analysis ready: Yes
 
 ## Provider Health Summary
 
-- **Total runs**: 12
+- **Total runs**: 15
 - **Success**: 5
 - **Failed**: 0
-- **Skipped**: 7
+- **Skipped**: 10
 - **Fallback adjustments**: 1
 - **Lag occurrences**: 1
-- **Providers used**: alpha_vantage (12)
+- **Providers used**: alpha_vantage (15)
 
 ## Notes
 
