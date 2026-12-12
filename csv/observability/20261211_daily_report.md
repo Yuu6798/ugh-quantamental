@@ -1,6 +1,6 @@
 # FX Daily Report — 2026-12-11
 
-Generated: 2026-12-11T22:10:22Z
+Generated: 2026-12-12T00:37:33Z
 
 ## Run Summary
 
