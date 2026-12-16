@@ -534,3 +534,4 @@ as_of_jst,generated_at_utc,provider_name,newest_completed_window_end_jst,snapsho
 2026-12-16T08:00:00+09:00,2026-12-16T05:05:50Z,alpha_vantage,2026-12-16T08:00:00+09:00,0,False,idempotent_skip,
 2026-12-16T08:00:00+09:00,2026-12-16T16:09:46Z,alpha_vantage,2026-12-16T08:00:00+09:00,0,False,idempotent_skip,
 2026-12-16T08:00:00+09:00,2026-12-16T18:06:46Z,alpha_vantage,2026-12-16T08:00:00+09:00,0,False,idempotent_skip,
+2026-12-16T08:00:00+09:00,2026-12-16T20:21:21Z,alpha_vantage,2026-12-16T08:00:00+09:00,0,False,idempotent_skip,
