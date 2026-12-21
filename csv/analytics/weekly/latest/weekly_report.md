@@ -1,7 +1,7 @@
 # FX Weekly Report v2 — 20261214 to 20261218
 
-Generated: 2026-12-18T16:50:57Z
-Report date (JST): 2026-12-19T08:00:00+09:00
+Generated: 2026-12-21T06:41:33Z
+Report date (JST): 2026-12-21T08:00:00+09:00
 Business days: 5
 Total observations: 28
 Core analysis ready: Yes
