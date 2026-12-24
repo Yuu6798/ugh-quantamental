@@ -1,11 +1,11 @@
-# FX Daily Report — 2026-12-23
+# FX Daily Report — 2026-12-24
 
-Generated: 2026-12-23T17:59:40Z
+Generated: 2026-12-24T12:39:36Z
 
 ## Run Summary
 
-- **as_of_jst**: 2026-12-23T08:00:00+09:00
-- **forecast_batch_id**: fb_USDJPY_20261223T080000_v1_3f6302ade907b204
+- **as_of_jst**: 2026-12-24T08:00:00+09:00
+- **forecast_batch_id**: fb_USDJPY_20261224T080000_v1_e286c4aedad77ede
 - **forecast count**: 7
 - **outcome recorded**: Yes
 - **evaluation count**: 7
@@ -15,37 +15,37 @@ Generated: 2026-12-23T17:59:40Z
 
 | Strategy | Direction | Expected Change (bp) | Dominant State |
 |---|---|---|---|
-| baseline_prev_day_direction | UP | +5.0 | - |
+| baseline_prev_day_direction | UP | +16.1 | - |
 | baseline_random_walk | FLAT | +0.0 | - |
-| baseline_simple_technical | UP | +17.1 | - |
-| ugh_v2_alpha | UP | +4.9 | setup |
-| ugh_v2_beta | UP | +4.5 | setup |
-| ugh_v2_delta | UP | +4.9 | setup |
-| ugh_v2_gamma | UP | +4.7 | setup |
+| baseline_simple_technical | UP | +17.6 | - |
+| ugh_v2_alpha | UP | +5.2 | setup |
+| ugh_v2_beta | UP | +6.8 | setup |
+| ugh_v2_delta | UP | +6.2 | setup |
+| ugh_v2_gamma | UP | +4.9 | setup |
 
 ## Previous Window Outcome
 
-- **Window**: 2026-12-22T08:00:00+09:00 → 2026-12-23T08:00:00+09:00
+- **Window**: 2026-12-23T08:00:00+09:00 → 2026-12-24T08:00:00+09:00
 - **Direction**: UP
-- **Close change**: +5.0 bp
-- **OHLC**: O=161.59 H=161.80 L=161.34 C=161.67
-- **Range**: 0.46
+- **Close change**: +16.1 bp
+- **OHLC**: O=161.57 H=161.94 L=161.49 C=161.83
+- **Range**: 0.45
 
 ## Evaluation Comparison
 
 | Strategy | Dir Hit | Range Hit | Close Err (bp) | Magnitude Err (bp) | Disconfirmer |
 |---|---|---|---|---|---|
-| baseline_prev_day_direction | False | - | 5.6 | 4.3 | No |
-| baseline_random_walk | False | - | 5.0 | 5.0 | No |
-| baseline_simple_technical | True | - | 12.9 | 12.9 | No |
-| ugh_v2_alpha | True | True | 0.5 | 0.5 | No |
-| ugh_v2_beta | True | True | 1.2 | 1.2 | No |
-| ugh_v2_delta | True | True | 0.3 | 0.3 | No |
-| ugh_v2_gamma | True | True | 0.2 | 0.2 | No |
+| baseline_prev_day_direction | True | - | 11.1 | 11.1 | No |
+| baseline_random_walk | False | - | 16.1 | 16.1 | No |
+| baseline_simple_technical | True | - | 1.0 | 1.0 | No |
+| ugh_v2_alpha | True | True | 11.2 | 11.2 | No |
+| ugh_v2_beta | True | True | 11.6 | 11.6 | No |
+| ugh_v2_delta | True | True | 11.2 | 11.2 | No |
+| ugh_v2_gamma | True | True | 11.4 | 11.4 | No |
 
 ## Observation Notes
 
 - UGH direction hit: **True**
 - UGH range hit: **True**
-- UGH close error: **0.5 bp**
-- Baseline direction hits: 1/3
+- UGH close error: **11.2 bp**
+- Baseline direction hits: 2/3
