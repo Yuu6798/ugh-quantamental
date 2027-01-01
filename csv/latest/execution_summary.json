@@ -1,31 +1,31 @@
 {
   "report_kind": "fx_execution",
   "execution_version": "x1",
-  "generated_at_utc": "2027-01-01T08:43:00.613253+00:00",
+  "generated_at_utc": "2027-01-01T18:56:19.907321+00:00",
   "window": {
     "start_as_of_jst": null,
     "end_as_of_jst": null
   },
-  "row_count": 990,
-  "batch_count": 165,
-  "history_row_count": 990,
+  "row_count": 996,
+  "batch_count": 166,
+  "history_row_count": 996,
   "strata": {
     "x1": {
       "execution_version": "x1",
-      "row_count": 990,
-      "batch_count": 165,
+      "row_count": 996,
+      "batch_count": 166,
       "first_as_of_jst": "2026-05-08T08:00:00+09:00",
-      "last_as_of_jst": "2026-12-30T08:00:00+09:00",
+      "last_as_of_jst": "2026-12-31T08:00:00+09:00",
       "books": {
         "ugh_x1": {
-          "decision_count": 165,
+          "decision_count": 166,
           "trade_count": 125,
           "live_trade_count": 42,
           "skip_counts": {
-            "flat": 30,
+            "flat": 31,
             "shock_filter": 10
           },
-          "live_coverage_rate": 0.34545454545454546,
+          "live_coverage_rate": 0.3493975903614458,
           "direction_hit_rate": 0.6,
           "capture_bp": 119.62958830337786,
           "signed_bp_live_mean": 2.367260097123411,
@@ -45,13 +45,13 @@
           "cost_jpy_bar": 21190.49354033437
         },
         "ugh_beta_unit": {
-          "decision_count": 165,
+          "decision_count": 166,
           "trade_count": 135,
           "live_trade_count": 44,
           "skip_counts": {
-            "flat": 30
+            "flat": 31
           },
-          "live_coverage_rate": 0.34545454545454546,
+          "live_coverage_rate": 0.3493975903614458,
           "direction_hit_rate": 0.6074074074074074,
           "capture_bp": 425.54594050507836,
           "signed_bp_live_mean": 2.240691442374713,
@@ -71,13 +71,13 @@
           "cost_jpy_bar": 25920.32138763743
         },
         "ugh_consensus": {
-          "decision_count": 165,
+          "decision_count": 166,
           "trade_count": 121,
           "live_trade_count": 40,
           "skip_counts": {
-            "no_consensus": 44
+            "no_consensus": 45
           },
-          "live_coverage_rate": 0.34545454545454546,
+          "live_coverage_rate": 0.3493975903614458,
           "direction_hit_rate": 0.5867768595041323,
           "capture_bp": -61.461981477477075,
           "signed_bp_live_mean": 1.9838855277537448,
@@ -97,14 +97,14 @@
           "cost_jpy_bar": 22297.810340619577
         },
         "ugh_divergence": {
-          "decision_count": 165,
+          "decision_count": 166,
           "trade_count": 24,
           "live_trade_count": 6,
           "skip_counts": {
             "agree_with_technical": 111,
-            "flat": 30
+            "flat": 31
           },
-          "live_coverage_rate": 0.34545454545454546,
+          "live_coverage_rate": 0.3493975903614458,
           "direction_hit_rate": 0.7083333333333334,
           "capture_bp": 473.236606581473,
           "signed_bp_live_mean": 2.4975112218857523,
@@ -124,64 +124,64 @@
           "cost_jpy_bar": 4683.720245536923
         },
         "bench_gpt_m3": {
-          "decision_count": 165,
-          "trade_count": 164,
-          "live_trade_count": 56,
+          "decision_count": 166,
+          "trade_count": 165,
+          "live_trade_count": 57,
           "skip_counts": {
             "momentum_zero": 1
           },
-          "live_coverage_rate": 0.34545454545454546,
-          "direction_hit_rate": 0.5121951219512195,
-          "capture_bp": 115.7742932693559,
-          "signed_bp_live_mean": -3.0719330950548236,
-          "signed_bp_live_sd": 20.167429994611325,
-          "signed_bp_live_t": -1.1398696968189215,
-          "signed_bp_bar_mean": 0.07863006543434196,
-          "signed_bp_bar_sd": 41.59520655278459,
-          "signed_bp_bar_t": 0.024208466287318414,
-          "pnl_jpy_live": -51504.57737581292,
-          "pnl_jpy_bar": -353.95459252083674,
-          "final_equity_jpy_live": 2948495.422624187,
-          "final_equity_jpy_bar": 2999646.045407479,
+          "live_coverage_rate": 0.3493975903614458,
+          "direction_hit_rate": 0.5151515151515151,
+          "capture_bp": 147.78414245372096,
+          "signed_bp_live_mean": -2.6166374734385434,
+          "signed_bp_live_sd": 20.279991269234227,
+          "signed_bp_live_t": -0.9741217064307012,
+          "signed_bp_bar_mean": 0.2684218538958842,
+          "signed_bp_bar_sd": 41.53979895225777,
+          "signed_bp_bar_t": 0.08300331800960006,
+          "pnl_jpy_live": -44758.444221974816,
+          "pnl_jpy_bar": 9063.216741168406,
+          "final_equity_jpy_live": 2955241.555778025,
+          "final_equity_jpy_bar": 3009063.2167411684,
           "max_drawdown_live": 0.021469506387738976,
           "max_drawdown_bar": 0.05464040649351081,
-          "profit_factor_live": 0.6340452211070124,
-          "cost_jpy_live": 10392.08432957407,
-          "cost_jpy_bar": 31355.112137614855
+          "profit_factor_live": 0.681978430007679,
+          "cost_jpy_live": 10573.43199499982,
+          "cost_jpy_bar": 31539.762555922487
         },
         "bench_long": {
-          "decision_count": 165,
-          "trade_count": 165,
-          "live_trade_count": 57,
+          "decision_count": 166,
+          "trade_count": 166,
+          "live_trade_count": 58,
           "skip_counts": {},
-          "live_coverage_rate": 0.34545454545454546,
-          "direction_hit_rate": 0.6303030303030303,
-          "capture_bp": 556.206415824686,
-          "signed_bp_live_mean": 2.0456051522110945,
-          "signed_bp_live_sd": 19.955500467084327,
-          "signed_bp_live_t": 0.7739209670338619,
-          "signed_bp_bar_mean": 2.743602798597873,
-          "signed_bp_bar_sd": 41.33485438864211,
-          "signed_bp_bar_t": 0.8526028837578291,
-          "pnl_jpy_live": 34842.96173127508,
-          "pnl_jpy_bar": 134491.5602467386,
-          "final_equity_jpy_live": 3034842.961731275,
-          "final_equity_jpy_bar": 3134491.5602467386,
+          "live_coverage_rate": 0.3493975903614458,
+          "direction_hit_rate": 0.6325301204819277,
+          "capture_bp": 588.2162650090511,
+          "signed_bp_live_mean": 2.4048174312604407,
+          "signed_bp_live_sd": 19.96796406237756,
+          "signed_bp_live_t": 0.9171963581411464,
+          "signed_bp_bar_mean": 2.9161972104231193,
+          "signed_bp_bar_sd": 41.26936106172265,
+          "signed_bp_bar_t": 0.9104229336019561,
+          "pnl_jpy_live": 41786.65734081622,
+          "pnl_jpy_bar": 144332.0693001449,
+          "final_equity_jpy_live": 3041786.657340816,
+          "final_equity_jpy_bar": 3144332.069300145,
           "max_drawdown_live": 0.00931911284570293,
           "max_drawdown_bar": 0.06235052186654887,
-          "profit_factor_live": 1.3537771658018865,
-          "cost_jpy_live": 10759.417130828697,
-          "cost_jpy_bar": 31825.17457621558
+          "profit_factor_live": 1.424279810550638,
+          "cost_jpy_live": 10946.07561495614,
+          "cost_jpy_bar": 32018.125734125508
         }
       },
       "benchmark_deltas": {
         "bench_gpt_m3": {
-          "pnl_jpy_live_delta": 81231.92384566087,
-          "capture_bp_delta": 3.855295034021964
+          "pnl_jpy_live_delta": 74485.79069182277,
+          "capture_bp_delta": -28.154554150343102
         },
         "bench_long": {
-          "pnl_jpy_live_delta": -5115.615261427127,
-          "capture_bp_delta": -436.57682752130813
+          "pnl_jpy_live_delta": -12059.310870968271,
+          "capture_bp_delta": -468.5866767056732
         }
       }
     }
@@ -191,10 +191,10 @@
     "cohort": {
       "execution_version": "x1",
       "first_as_of_jst": "2026-10-08T08:00:00+09:00",
-      "last_as_of_jst": "2026-12-30T08:00:00+09:00",
+      "last_as_of_jst": "2026-12-31T08:00:00+09:00",
       "trade_count": 42,
-      "observation_days": 57,
-      "observation_calendar_days": 83,
+      "observation_days": 58,
+      "observation_calendar_days": 84,
       "excluded_days": 2,
       "excluded_as_of_jst": [
         "2026-10-23",
@@ -207,7 +207,7 @@
       "trades_and_duration": {
         "current": {
           "trade_count": 42,
-          "observation_calendar_days": 83
+          "observation_calendar_days": 84
         },
         "threshold": {
           "trade_count": 100,
@@ -228,15 +228,14 @@
       "beats_benchmarks": {
         "current": 29727.34646984795,
         "threshold": {
-          "bench_gpt_m3": -51504.57737581292,
-          "bench_long": 34842.96173127508
+          "bench_gpt_m3": -44758.444221974816,
+          "bench_long": 41786.65734081622
         },
         "met": false
       }
     },
     "passed": false,
     "blocked_reasons": [
-      "missing_evaluations",
       "missing_decisions",
       "missing_live"
     ]
@@ -247,15 +246,8 @@
       "items": []
     },
     "missing_evaluations": {
-      "count": 1,
-      "items": [
-        {
-          "forecast_batch_id": "fb_USDJPY_20261231T080000_v1_556cc36ab038c0e5",
-          "execution_version": "x1",
-          "as_of_jst": "2026-12-31T08:00:00+09:00",
-          "window_end_jst": "2027-01-01T08:00:00+09:00"
-        }
-      ]
+      "count": 0,
+      "items": []
     },
     "incomplete_decision_batches": {
       "count": 0,

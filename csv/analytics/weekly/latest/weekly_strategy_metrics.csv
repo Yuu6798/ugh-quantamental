@@ -1,8 +1,8 @@
 strategy_kind,observation_count,direction_hit_count,direction_hit_rate,range_hit_count,range_hit_rate,state_proxy_hit_count,state_proxy_hit_rate,state_correctness_hit_count,state_correctness_hit_rate,mean_close_error_bp,median_close_error_bp,mean_magnitude_error_bp,direction_hit_excl_flat_count,direction_obs_excl_flat,direction_hit_excl_flat_rate
-baseline_prev_day_direction,4,3,0.75,,,,,,,33.95,36.7,32.72,3,4,0.75
-baseline_random_walk,4,0,0.0,,,,,,,19.12,11.37,19.12,0,0,
-baseline_simple_technical,4,3,0.75,,,,,,,26.74,26.71,18.72,3,4,0.75
-ugh_v2_alpha,4,3,0.75,4,1.0,3,0.75,1,0.25,21.35,15.87,18.5,3,4,0.75
-ugh_v2_beta,4,3,0.75,4,1.0,3,0.75,1,0.25,21.79,15.91,19.33,3,4,0.75
-ugh_v2_delta,4,3,0.75,4,1.0,3,0.75,1,0.25,21.55,15.76,18.95,3,4,0.75
-ugh_v2_gamma,4,3,0.75,4,1.0,3,0.75,1,0.25,21.06,15.44,18.4,3,4,0.75
+baseline_prev_day_direction,4,2,0.5,,,,,,,44.55,51.47,33.18,2,4,0.5
+baseline_random_walk,4,0,0.0,,,,,,,26.97,26.14,26.97,0,0,
+baseline_simple_technical,4,3,0.75,,,,,,,26.13,26.63,18.11,3,4,0.75
+ugh_v2_alpha,4,2,0.5,4,1.0,2,0.5,1,0.25,27.91,28.99,25.06,2,3,0.6667
+ugh_v2_beta,4,2,0.5,4,1.0,2,0.5,1,0.25,28.21,28.59,25.76,2,3,0.6667
+ugh_v2_delta,4,2,0.5,4,1.0,2,0.5,1,0.25,28.04,28.74,25.44,2,3,0.6667
+ugh_v2_gamma,4,2,0.5,4,1.0,2,0.5,1,0.25,27.73,28.8,25.08,2,3,0.6667
