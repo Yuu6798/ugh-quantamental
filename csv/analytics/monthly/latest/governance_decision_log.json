@@ -1,37 +1,36 @@
 {
-  "review_month": "202611",
-  "overall_judgment": "logic_audit",
+  "review_month": "202612",
+  "overall_judgment": "keep",
   "key_flags": [
-    "regime_direction_collapse",
-    "volatility_direction_collapse"
+    "keep_current_logic"
   ],
   "baseline_comparison_summary": [
     {
       "baseline": "baseline_random_walk",
-      "direction_delta": -0.3333,
-      "direction_delta_excl_flat": -0.4615,
-      "close_error_delta": -1.85,
-      "magnitude_error_delta": 3.43
+      "direction_delta": -0.5789,
+      "direction_delta_excl_flat": -0.6111,
+      "close_error_delta": -1.09,
+      "magnitude_error_delta": 3.44
     },
     {
       "baseline": "baseline_prev_day_direction",
-      "direction_delta": 0.1111,
-      "direction_delta_excl_flat": 0.077,
-      "close_error_delta": 13.55,
-      "magnitude_error_delta": -0.65
+      "direction_delta": -0.1578,
+      "direction_delta_excl_flat": -0.1667,
+      "close_error_delta": 8.28,
+      "magnitude_error_delta": 2.05
     },
     {
       "baseline": "baseline_simple_technical",
-      "direction_delta": 0.2223,
+      "direction_delta": 0.0527,
       "direction_delta_excl_flat": 0.0,
-      "close_error_delta": 5.74,
-      "magnitude_error_delta": -0.98
+      "close_error_delta": 1.09,
+      "magnitude_error_delta": -3.29
     }
   ],
   "weekly_trends": [
     {
-      "week_start": "20261102",
-      "week_end": "20261106",
+      "week_start": "20261130",
+      "week_end": "20261204",
       "observation_count": 28,
       "ugh_direction_hit_rate": "",
       "ugh_mean_close_error_bp": "",
@@ -41,87 +40,95 @@
       "annotation_coverage_rate": 1.0
     },
     {
-      "week_start": "20261104",
-      "week_end": "20261110",
+      "week_start": "20261204",
+      "week_end": "20261210",
       "observation_count": 35,
       "ugh_direction_hit_rate": "",
       "ugh_mean_close_error_bp": "",
       "provider_success_count": 5,
       "provider_failed_count": 0,
-      "provider_fallback_count": 0,
+      "provider_fallback_count": 1,
       "annotation_coverage_rate": 1.0
     },
     {
-      "week_start": "20261109",
-      "week_end": "20261113",
+      "week_start": "20261207",
+      "week_end": "20261211",
       "observation_count": 28,
       "ugh_direction_hit_rate": "",
       "ugh_mean_close_error_bp": "",
       "provider_success_count": 5,
       "provider_failed_count": 0,
-      "provider_fallback_count": 0,
+      "provider_fallback_count": 1,
       "annotation_coverage_rate": 1.0
     },
     {
-      "week_start": "20261111",
-      "week_end": "20261117",
-      "observation_count": 35,
-      "ugh_direction_hit_rate": "",
-      "ugh_mean_close_error_bp": "",
-      "provider_success_count": 5,
-      "provider_failed_count": 0,
-      "provider_fallback_count": 0,
-      "annotation_coverage_rate": 1.0
-    },
-    {
-      "week_start": "20261116",
-      "week_end": "20261120",
-      "observation_count": 28,
-      "ugh_direction_hit_rate": "",
-      "ugh_mean_close_error_bp": "",
-      "provider_success_count": 5,
-      "provider_failed_count": 0,
-      "provider_fallback_count": 0,
-      "annotation_coverage_rate": 1.0
-    },
-    {
-      "week_start": "20261118",
-      "week_end": "20261124",
-      "observation_count": 35,
-      "ugh_direction_hit_rate": "",
-      "ugh_mean_close_error_bp": "",
-      "provider_success_count": 5,
-      "provider_failed_count": 0,
-      "provider_fallback_count": 2,
-      "annotation_coverage_rate": 1.0
-    },
-    {
-      "week_start": "20261123",
-      "week_end": "20261127",
+      "week_start": "20261208",
+      "week_end": "20261214",
       "observation_count": 21,
       "ugh_direction_hit_rate": "",
       "ugh_mean_close_error_bp": "",
       "provider_success_count": 4,
       "provider_failed_count": 0,
-      "provider_fallback_count": 4,
+      "provider_fallback_count": 1,
       "annotation_coverage_rate": 1.0
     },
     {
-      "week_start": "20261125",
-      "week_end": "20261201",
-      "observation_count": 21,
+      "week_start": "20261211",
+      "week_end": "20261217",
+      "observation_count": 35,
       "ugh_direction_hit_rate": "",
       "ugh_mean_close_error_bp": "",
-      "provider_success_count": 4,
+      "provider_success_count": 5,
       "provider_failed_count": 0,
-      "provider_fallback_count": 2,
+      "provider_fallback_count": 1,
+      "annotation_coverage_rate": 1.0
+    },
+    {
+      "week_start": "20261214",
+      "week_end": "20261218",
+      "observation_count": 28,
+      "ugh_direction_hit_rate": "",
+      "ugh_mean_close_error_bp": "",
+      "provider_success_count": 5,
+      "provider_failed_count": 0,
+      "provider_fallback_count": 1,
+      "annotation_coverage_rate": 1.0
+    },
+    {
+      "week_start": "20261218",
+      "week_end": "20261224",
+      "observation_count": 35,
+      "ugh_direction_hit_rate": "",
+      "ugh_mean_close_error_bp": "",
+      "provider_success_count": 5,
+      "provider_failed_count": 0,
+      "provider_fallback_count": 0,
+      "annotation_coverage_rate": 1.0
+    },
+    {
+      "week_start": "20261221",
+      "week_end": "20261225",
+      "observation_count": 28,
+      "ugh_direction_hit_rate": "",
+      "ugh_mean_close_error_bp": "",
+      "provider_success_count": 5,
+      "provider_failed_count": 0,
+      "provider_fallback_count": 0,
+      "annotation_coverage_rate": 1.0
+    },
+    {
+      "week_start": "20261225",
+      "week_end": "20261231",
+      "observation_count": 28,
+      "ugh_direction_hit_rate": "",
+      "ugh_mean_close_error_bp": "",
+      "provider_success_count": 5,
+      "provider_failed_count": 0,
+      "provider_fallback_count": 0,
       "annotation_coverage_rate": 1.0
     }
   ],
-  "logic_audit_candidates": [
-    "regime-stratified direction logic",
-    "volatility-stratified direction logic"
-  ],
+  "logic_audit_candidates": [],
   "provider_annotation_concerns": [],
-  "final_recommendation": "Review direction logic per regime — a confirmed regime slice collapsed despite an acceptable blended metric. Review direction logic per volatility regime — a confirmed volatility slice collapsed despite an acceptable blended metric."
+  "final_recommendation": "All monthly metrics are within acceptable thresholds. Recommend keeping current logic unchanged for next period."
 }

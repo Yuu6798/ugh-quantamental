@@ -1,52 +1,52 @@
-# FX Execution Report — 2026-11-04 to 2026-12-01
+# FX Execution Report — 2026-12-04 to 2026-12-31
 
-Generated: 2026-12-01T17:47:26.752132+00:00
+Generated: 2027-01-01T08:43:00.613253+00:00
 Current execution_version: x1
 Rows in window: 108 (18 complete batches)
 
 ## Stratum execution_version=x1
 
-Windows: 18 (2026-11-04T08:00:00+09:00 to 2026-11-30T08:00:00+09:00)
+Windows: 18 (2026-12-04T08:00:00+09:00 to 2026-12-30T08:00:00+09:00)
 
 ### Books
 
 | Book | Decisions | Trades | Skips | Live cov | Hit rate | Capture (bp) | Live mean (bp) | Live sd | Live t | Bar mean (bp) | Bar sd | Bar t | P&L live (JPY) | P&L bar (JPY) | Equity live | Equity bar | Max DD live | Max DD bar | PF live | Cost live | Cost bar |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| ugh_x1 | 18 | 15 | flat=3 | 100.0% | 33.3% | -139.4 | -3.3 | 14.3 | -0.88 | -9.9 | 33.2 | -1.16 | -14,669 | -44,577 | 2,985,331 | 2,955,423 | 0.6% | 1.6% | 0.54 | 2,824 | 2,802 |
-| ugh_beta_unit | 18 | 15 | flat=3 | 100.0% | 33.3% | -139.4 | -3.3 | 14.3 | -0.88 | -9.9 | 33.2 | -1.16 | -14,669 | -44,577 | 2,985,331 | 2,955,423 | 0.6% | 1.6% | 0.54 | 2,824 | 2,802 |
-| ugh_consensus | 18 | 12 | no_consensus=6 | 100.0% | 41.7% | -22.3 | -2.2 | 14.5 | -0.53 | -2.5 | 32.0 | -0.27 | -7,999 | -9,095 | 2,992,001 | 2,990,905 | 0.6% | 0.9% | 0.65 | 2,260 | 2,260 |
-| ugh_divergence | 18 | 3 | agree_with_technical=12;flat=3 | 100.0% | 0.0% | -117.2 | -7.4 | 15.3 | -0.84 | -39.7 | 20.8 | -3.31 | -6,687 | -35,589 | 2,993,313 | 2,964,411 | 0.3% | 1.2% | 0.28 | 569 | 568 |
-| bench_gpt_m3 | 18 | 18 | - | 100.0% | 44.4% | -64.4 | -7.8 | 18.1 | -1.83 | -4.2 | 33.8 | -0.53 | -42,093 | -22,929 | 2,957,907 | 2,977,071 | 1.5% | 1.6% | 0.27 | 3,365 | 3,370 |
-| bench_long | 18 | 18 | - | 100.0% | 50.0% | 48.8 | -4.0 | 19.3 | -0.88 | 2.1 | 33.8 | 0.26 | -21,523 | 10,975 | 2,978,477 | 3,010,975 | 0.9% | 0.9% | 0.55 | 3,385 | 3,404 |
+| ugh_x1 | 18 | 14 | flat=3;shock_filter=1 | 100.0% | 57.1% | 83.9 | 0.1 | 19.8 | 0.03 | 5.4 | 23.3 | 0.86 | 514 | 22,537 | 3,000,514 | 3,022,537 | 0.4% | 0.4% | 1.02 | 2,594 | 2,606 |
+| ugh_beta_unit | 18 | 15 | flat=3 | 100.0% | 60.0% | 86.3 | 0.2 | 19.0 | 0.05 | 5.1 | 22.5 | 0.88 | 919 | 23,095 | 3,000,919 | 3,023,095 | 0.4% | 0.4% | 1.03 | 2,779 | 2,792 |
+| ugh_consensus | 18 | 16 | no_consensus=2 | 100.0% | 56.2% | 65.8 | 0.2 | 18.4 | 0.05 | 4.2 | 22.1 | 0.75 | 1,079 | 19,896 | 3,001,079 | 3,019,896 | 0.4% | 0.4% | 1.04 | 2,872 | 2,883 |
+| ugh_divergence | 18 | 0 | agree_with_technical=15;flat=3 | 100.0% | - | 0.0 | - | - | - | - | - | - | 0 | 0 | 3,000,000 | 3,000,000 | 0.0% | 0.0% | - | 0 | 0 |
+| bench_gpt_m3 | 18 | 18 | - | 100.0% | 38.9% | -97.6 | -1.7 | 19.3 | -0.37 | -6.0 | 22.0 | -1.17 | -9,045 | -32,581 | 2,990,955 | 2,967,419 | 0.6% | 1.5% | 0.78 | 3,330 | 3,309 |
+| bench_long | 18 | 18 | - | 100.0% | 61.1% | 102.5 | 2.9 | 18.9 | 0.65 | 5.1 | 21.9 | 0.98 | 15,536 | 27,399 | 3,015,536 | 3,027,399 | 0.3% | 0.4% | 1.56 | 3,349 | 3,354 |
 
 ### Benchmark deltas (ugh_x1 minus benchmark)
 
 | Benchmark | P&L live delta (JPY) | Capture delta (bp) |
 |---|---|---|
-| bench_gpt_m3 | 27,424 | -75.0 |
-| bench_long | 6,854 | -188.2 |
+| bench_gpt_m3 | 9,559 | 181.5 |
+| bench_long | -15,022 | -18.6 |
 
 ## Acceptance gate (execution_version=x1, cumulative live cohort)
 
-Cohort: 2026-10-08T08:00:00+09:00 to 2026-11-30T08:00:00+09:00, 26 ugh_x1 trades, 36 windows, 53 calendar days, 2 excluded days
+Cohort: 2026-10-08T08:00:00+09:00 to 2026-12-30T08:00:00+09:00, 42 ugh_x1 trades, 57 windows, 83 calendar days, 2 excluded days
 
 | Criterion | Current | Threshold | Met |
 |---|---|---|---|
-| 1. ugh_x1 trades and observation span | 26 trades, 53 calendar days | >= 100 trades and >= 182 calendar days | no |
-| 2. t-statistic of live daily return | 0.34 | >= 2.00 | no |
+| 1. ugh_x1 trades and observation span | 42 trades, 83 calendar days | >= 100 trades and >= 182 calendar days | no |
+| 2. t-statistic of live daily return | 0.77 | >= 2.00 | no |
 | 3. max drawdown (live) | 0.6% | <= 10.0% | yes |
-| 4. ugh_x1 live P&L beats both benchmarks | 7,551 | > bench_gpt_m3 -64,409, bench_long -3,069 | yes |
+| 4. ugh_x1 live P&L beats both benchmarks | 29,727 | > bench_gpt_m3 -51,505, bench_long 34,843 | no |
 
 Passed: no
-Blocked reasons: none
+Blocked reasons: missing_evaluations, missing_decisions, missing_live
 
 ## Archive inventory (blocking)
 
 - incomplete_batches: 0
-- missing_evaluations: 0
+- missing_evaluations: 1: {"forecast_batch_id": "fb_USDJPY_20261231T080000_v1_556cc36ab038c0e5", "execution_version": "x1", "as_of_jst": "2026-12-31T08:00:00+09:00", "window_end_jst": "2027-01-01T08:00:00+09:00"}
 - incomplete_decision_batches: 0
-- missing_decisions: 0
-- missing_live: 0
+- missing_decisions: 1: {"as_of_jst": "2026-12-14T08:00:00+09:00", "forecast_batch_id": "fb_USDJPY_20261214T080000_v1_7de6553110bc0d9d"}
+- missing_live: 1: 2026-12-14
 - duplicate_batches: 0
 
 ### Archive defects (report only, never block)

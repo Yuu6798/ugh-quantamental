@@ -1,7 +1,7 @@
-# FX Weekly Report v2 — 20261221 to 20261225
+# FX Weekly Report v2 — 20261225 to 20261231
 
-Generated: 2026-12-28T07:37:41Z
-Report date (JST): 2026-12-28T08:00:00+09:00
+Generated: 2027-01-01T08:43:00Z
+Report date (JST): 2027-01-01T08:00:00+09:00
 Business days: 5
 Total observations: 28
 Core analysis ready: Yes
@@ -13,13 +13,13 @@ Annotated analysis ready: Yes
 
 | Strategy | Obs | Dir Hit | Dir Rate | Range Rate | State Persist | State Correct | Mean Err (bp) | Median Err (bp) |
 |---|---|---|---|---|---|---|---|---|
-| baseline_prev_day_direction | 4 | 2 | 50.0% | - | - | - | 9.1 | 8.4 |
-| baseline_random_walk | 4 | 0 | 0.0% | - | - | - | 8.0 | 7.7 |
-| baseline_simple_technical | 4 | 3 | 75.0% | - | - | - | 10.2 | 10.0 |
-| ugh_v2_alpha | 4 | 3 | 75.0% | 100.0% | 100.0% | 25.0% | 6.8 | 7.9 |
-| ugh_v2_beta | 4 | 3 | 75.0% | 100.0% | 100.0% | 25.0% | 6.8 | 7.1 |
-| ugh_v2_delta | 4 | 3 | 75.0% | 100.0% | 100.0% | 25.0% | 6.6 | 7.5 |
-| ugh_v2_gamma | 4 | 3 | 75.0% | 100.0% | 100.0% | 25.0% | 6.8 | 7.8 |
+| baseline_prev_day_direction | 4 | 3 | 75.0% | - | - | - | 34.0 | 36.7 |
+| baseline_random_walk | 4 | 0 | 0.0% | - | - | - | 19.1 | 11.4 |
+| baseline_simple_technical | 4 | 3 | 75.0% | - | - | - | 26.7 | 26.7 |
+| ugh_v2_alpha | 4 | 3 | 75.0% | 100.0% | 75.0% | 25.0% | 21.4 | 15.9 |
+| ugh_v2_beta | 4 | 3 | 75.0% | 100.0% | 75.0% | 25.0% | 21.8 | 15.9 |
+| ugh_v2_delta | 4 | 3 | 75.0% | 100.0% | 75.0% | 25.0% | 21.6 | 15.8 |
+| ugh_v2_gamma | 4 | 3 | 75.0% | 100.0% | 75.0% | 25.0% | 21.1 | 15.4 |
 
 ## AI Annotation Layer
 
@@ -48,44 +48,58 @@ Annotated analysis ready: Yes
 
 | Strategy | Label | Obs | Dir Rate | Range Rate | Mean Err (bp) |
 |---|---|---|---|---|---|
-| baseline_prev_day_direction | low | 4 | 50.0% | - | 9.1 |
-| baseline_random_walk | low | 4 | 0.0% | - | 8.0 |
-| baseline_simple_technical | low | 4 | 75.0% | - | 10.2 |
-| ugh_v2_alpha | low | 4 | 75.0% | 100.0% | 6.8 |
-| ugh_v2_beta | low | 4 | 75.0% | 100.0% | 6.8 |
-| ugh_v2_delta | low | 4 | 75.0% | 100.0% | 6.6 |
-| ugh_v2_gamma | low | 4 | 75.0% | 100.0% | 6.8 |
+| baseline_prev_day_direction | low | 3 | 66.7% | - | 27.8 |
+| baseline_prev_day_direction | medium | 1 | 100.0% | - | 52.5 |
+| baseline_random_walk | low | 3 | 0.0% | - | 7.8 |
+| baseline_random_walk | medium | 1 | 0.0% | - | 53.1 |
+| baseline_simple_technical | low | 3 | 66.7% | - | 23.6 |
+| baseline_simple_technical | medium | 1 | 100.0% | - | 36.0 |
+| ugh_v2_alpha | low | 3 | 66.7% | 100.0% | 12.3 |
+| ugh_v2_alpha | medium | 1 | 100.0% | 100.0% | 48.4 |
+| ugh_v2_beta | low | 3 | 66.7% | 100.0% | 12.7 |
+| ugh_v2_beta | medium | 1 | 100.0% | 100.0% | 49.0 |
+| ugh_v2_delta | low | 3 | 66.7% | 100.0% | 12.5 |
+| ugh_v2_delta | medium | 1 | 100.0% | 100.0% | 48.7 |
+| ugh_v2_gamma | low | 3 | 66.7% | 100.0% | 11.8 |
+| ugh_v2_gamma | medium | 1 | 100.0% | 100.0% | 48.7 |
 
 ### Regime Label
 
 | Strategy | Label | Obs | Dir Rate | Range Rate | Mean Err (bp) |
 |---|---|---|---|---|---|
-| baseline_prev_day_direction | trending | 4 | 50.0% | - | 9.1 |
-| baseline_random_walk | trending | 4 | 0.0% | - | 8.0 |
-| baseline_simple_technical | trending | 4 | 75.0% | - | 10.2 |
-| ugh_v2_alpha | trending | 4 | 75.0% | 100.0% | 6.8 |
-| ugh_v2_beta | trending | 4 | 75.0% | 100.0% | 6.8 |
-| ugh_v2_delta | trending | 4 | 75.0% | 100.0% | 6.6 |
-| ugh_v2_gamma | trending | 4 | 75.0% | 100.0% | 6.8 |
+| baseline_prev_day_direction | trending | 4 | 75.0% | - | 34.0 |
+| baseline_random_walk | trending | 4 | 0.0% | - | 19.1 |
+| baseline_simple_technical | trending | 4 | 75.0% | - | 26.7 |
+| ugh_v2_alpha | trending | 4 | 75.0% | 100.0% | 21.4 |
+| ugh_v2_beta | trending | 4 | 75.0% | 100.0% | 21.8 |
+| ugh_v2_delta | trending | 4 | 75.0% | 100.0% | 21.6 |
+| ugh_v2_gamma | trending | 4 | 75.0% | 100.0% | 21.1 |
 
 ### Volatility Label
 
 | Strategy | Label | Obs | Dir Rate | Range Rate | Mean Err (bp) |
 |---|---|---|---|---|---|
-| baseline_prev_day_direction | low | 3 | 66.7% | - | 7.4 |
-| baseline_prev_day_direction | normal | 1 | 0.0% | - | 14.2 |
-| baseline_random_walk | low | 3 | 0.0% | - | 10.5 |
-| baseline_random_walk | normal | 1 | 0.0% | - | 0.6 |
-| baseline_simple_technical | low | 3 | 100.0% | - | 7.0 |
-| baseline_simple_technical | normal | 1 | 0.0% | - | 19.8 |
-| ugh_v2_alpha | low | 3 | 100.0% | 100.0% | 5.6 |
-| ugh_v2_alpha | normal | 1 | 0.0% | 100.0% | 10.5 |
-| ugh_v2_beta | low | 3 | 100.0% | 100.0% | 5.5 |
-| ugh_v2_beta | normal | 1 | 0.0% | 100.0% | 10.5 |
-| ugh_v2_delta | low | 3 | 100.0% | 100.0% | 5.3 |
-| ugh_v2_delta | normal | 1 | 0.0% | 100.0% | 10.6 |
-| ugh_v2_gamma | low | 3 | 100.0% | 100.0% | 5.7 |
-| ugh_v2_gamma | normal | 1 | 0.0% | 100.0% | 10.0 |
+| baseline_prev_day_direction | high | 2 | 50.0% | - | 37.6 |
+| baseline_prev_day_direction | low | 1 | 100.0% | - | 9.9 |
+| baseline_prev_day_direction | normal | 1 | 100.0% | - | 50.7 |
+| baseline_random_walk | high | 2 | 0.0% | - | 36.7 |
+| baseline_random_walk | low | 1 | 0.0% | - | 0.6 |
+| baseline_random_walk | normal | 1 | 0.0% | - | 2.5 |
+| baseline_simple_technical | high | 2 | 50.0% | - | 36.2 |
+| baseline_simple_technical | low | 1 | 100.0% | - | 17.4 |
+| baseline_simple_technical | normal | 1 | 100.0% | - | 17.2 |
+| ugh_v2_alpha | high | 2 | 50.0% | 100.0% | 37.2 |
+| ugh_v2_alpha | low | 1 | 100.0% | 100.0% | 5.8 |
+| ugh_v2_alpha | normal | 1 | 100.0% | 100.0% | 5.2 |
+| ugh_v2_beta | high | 2 | 50.0% | 100.0% | 37.1 |
+| ugh_v2_beta | low | 1 | 100.0% | 100.0% | 6.3 |
+| ugh_v2_beta | normal | 1 | 100.0% | 100.0% | 6.6 |
+| ugh_v2_delta | high | 2 | 50.0% | 100.0% | 37.1 |
+| ugh_v2_delta | low | 1 | 100.0% | 100.0% | 6.1 |
+| ugh_v2_delta | normal | 1 | 100.0% | 100.0% | 5.9 |
+| ugh_v2_gamma | high | 2 | 50.0% | 100.0% | 37.2 |
+| ugh_v2_gamma | low | 1 | 100.0% | 100.0% | 5.3 |
+| ugh_v2_gamma | normal | 1 | 100.0% | 100.0% | 4.6 |
 
 ## Provider Health Summary
 
