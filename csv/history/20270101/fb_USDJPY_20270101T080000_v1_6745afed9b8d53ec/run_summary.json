@@ -1,0 +1,25 @@
+{
+  "as_of_jst": "2027-01-01T08:00:00+09:00",
+  "provider_name": "alpha_vantage",
+  "versions": {
+    "theory_version": "v2",
+    "engine_version": "v2.8",
+    "schema_version": "v1",
+    "protocol_version": "v1"
+  },
+  "forecast_batch_id": "fb_USDJPY_20270101T080000_v1_6745afed9b8d53ec",
+  "outcome_id": "oc_USDJPY_20261231T080000_20270101T080000_v1_4cb17a23fb63f0d3",
+  "forecast_created": true,
+  "outcome_recorded": true,
+  "evaluation_count": 7,
+  "csv_paths": {
+    "forecast_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/forecasts/USDJPY_20270101_forecast.csv",
+    "outcome_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/outcomes/USDJPY_20270101_outcome.csv",
+    "evaluation_csv_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/evaluations/USDJPY_20270101_evaluation.csv"
+  },
+  "manifest_path": "/home/runner/work/ugh-quantamental/ugh-quantamental/data/csv/latest/manifest.json",
+  "snapshot_lag_business_days": 0,
+  "used_fallback_adjustment": false,
+  "run_status": "ok",
+  "generated_at_utc": "2027-01-01T13:49:54Z"
+}
